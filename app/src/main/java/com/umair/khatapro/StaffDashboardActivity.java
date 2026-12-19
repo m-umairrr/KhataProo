@@ -2,24 +2,30 @@ package com.umair.khatapro;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
+import com.bumptech.glide.Glide;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
+import com.umair.khatapro.data.local.SessionManager;
+import com.umair.khatapro.util.InsetsHelper;
 
-public class StaffDashboardActivity extends AppCompatActivity {
+public class StaffDashboardActivity extends BaseActivity {
 
-    private FirebaseAuth mAuth;
+    private SessionManager session;
+    private ImageView ivReceiptPreview;
 
     private final ActivityResultLauncher<String> staffUploadLauncher =
         registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
             if (uri != null) {
-                StorageHelper.uploadImage(this, uri, "staff_receipts", downloadUrl ->
-                    Toast.makeText(this, "Receipt saved for Owner review!", Toast.LENGTH_SHORT).show()
-                );
+                Toast.makeText(this, "Uploading delivery bill to Firebase Storage...", Toast.LENGTH_SHORT).show();
+                StorageHelper.uploadImage(this, uri, "staff_receipts", downloadUrl -> {
+                    ivReceiptPreview.setVisibility(View.VISIBLE);
+                    Glide.with(this).load(downloadUrl).into(ivReceiptPreview);
+                });
             }
         });
 
@@ -28,20 +34,19 @@ public class StaffDashboardActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_staff_dashboard);
 
-        mAuth = FirebaseAuth.getInstance();
-        FirebaseUser user = mAuth.getCurrentUser();
+        InsetsHelper.applyStatusBarPadding(findViewById(R.id.staffHeader));
+        session = new SessionManager(this);
+        ivReceiptPreview = findViewById(R.id.ivStaffReceiptPreview);
 
         TextView tvStaffEmail = findViewById(R.id.tvStaffEmail);
-        if (user != null) {
-            tvStaffEmail.setText("Staff: " + user.getEmail());
-        }
+        tvStaffEmail.setText("Staff: " + session.getUserEmail() + "  •  " + session.getShopName());
 
         findViewById(R.id.btnStaffNewSale).setOnClickListener(v ->
-            Toast.makeText(this, "Opening POS Billing Screen...", Toast.LENGTH_SHORT).show()
+            startActivity(new Intent(this, PosSaleActivity.class))
         );
 
         findViewById(R.id.btnStaffAddUdhaar).setOnClickListener(v ->
-            Toast.makeText(this, "Opening Customer Udhaar Entry...", Toast.LENGTH_SHORT).show()
+            startActivity(new Intent(this, AddTransactionActivity.class))
         );
 
         findViewById(R.id.btnStaffUploadBill).setOnClickListener(v ->
@@ -49,7 +54,10 @@ public class StaffDashboardActivity extends AppCompatActivity {
         );
 
         findViewById(R.id.btnStaffLogout).setOnClickListener(v -> {
-            mAuth.signOut();
+            try {
+                FirebaseAuth.getInstance().signOut();
+            } catch (Exception ignored) {}
+            session.clearAuth();
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         });

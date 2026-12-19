@@ -1,10 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand Palette (Deep Emerald & Teal) -->
     <color name="primary_green">#0D7A5F</color>
     <color name="primary_dark">#064E3B</color>
+    <color name="primary_mid">#0F9D78</color>
+    <color name="primary_soft">#E6F4F0</color>
+    <color name="primary_border">#B8E0D4</color>
+
+    <!-- Accent & Status Palette -->
     <color name="accent_gold">#F59E0B</color>
-    <color name="bg_light">#F4F7F6</color>
-    <color name="text_dark">#1E293B</color>
+    <color name="accent_gold_dark">#B45309</color>
+    <color name="accent_gold_soft">#FEF3C7</color>
+
+    <color name="income_green">#059669</color>
+    <color name="income_soft">#ECFDF5</color>
+
+    <color name="danger_red">#DC2626</color>
+    <color name="danger_dark">#991B1B</color>
+    <color name="danger_soft">#FEF2F2</color>
+
+    <color name="info_blue">#2563EB</color>
+    <color name="info_soft">#EFF6FF</color>
+
+    <color name="purple_ai">#7C3AED</color>
+    <color name="purple_ai_soft">#F5F3FF</color>
+
+    <color name="whatsapp_green">#16A34A</color>
+    <color name="whatsapp_soft">#DCFCE7</color>
+
+    <!-- Neutral Surface & Typography -->
+    <color name="bg_light">#F3F6F5</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_input">#F8FAFC</color>
+    <color name="divider">#E2E8F0</color>
+    <color name="border_subtle">#E5EBF0</color>
+    <color name="chip_unselected">#EEF2F1</color>
+
+    <color name="text_dark">#0F172A</color>
+    <color name="text_secondary">#475569</color>
     <color name="text_muted">#64748B</color>
+    <color name="text_on_primary_muted">#D1FAE5</color>
     <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Chart Colors -->
+    <color name="chart_revenue">#0D7A5F</color>
+    <color name="chart_expense">#EF4444</color>
+    <color name="chart_profit">#F59E0B</color>
+    <color name="chart_blue">#2563EB</color>
+    <color name="chart_purple">#8B5CF6</color>
+    <color name="chart_teal">#14B8A6</color>
+    <color name="chart_grid">#E2E8F0</color>
 </resources>

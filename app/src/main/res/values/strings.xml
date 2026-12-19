@@ -1,4 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KhataPro</string>
+    <string name="app_tagline">Smart Business, Inventory &amp; Udhaar Manager</string>
     <string name="default_web_client_id">PASTE_YOUR_WEB_CLIENT_ID_HERE</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_customers">Customers</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_reports">Reports</string>
+
+    <!-- Auth -->
+    <string name="welcome_title">Welcome to KhataPro</string>
+    <string name="welcome_subtitle">Digitize udhaar, inventory &amp; daily profit</string>
+    <string name="role_owner">Shopkeeper</string>
+    <string name="role_staff">Staff</string>
+    <string name="login">Login</string>
+    <string name="create_account">Create Account</string>
+    <string name="continue_google">Continue with Google</string>
+    <string name="continue_offline">Try Demo / Offline Mode</string>
+    <string name="send_otp">Send OTP</string>
+    <string name="verify_otp">Verify &amp; Continue</string>
+
+    <!-- Dashboard -->
+    <string name="total_udhaar">Total Receivables (Udhaar)</string>
+    <string name="todays_sales">Today\'s Sales</string>
+    <string name="todays_expenses">Today\'s Expenses</string>
+    <string name="est_profit">Est. Net Profit</string>
+    <string name="stock_value">Stock Value</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="action_new_sale">POS Sale</string>
+    <string name="action_add_udhaar">Add Khata</string>
+    <string name="action_voice_khata">Voice AI</string>
+    <string name="action_expenses">Expenses</string>
+    <string name="action_scan_bill">Scan Bill</string>
+    <string name="action_settings">Backup</string>
+    <string name="ask_assistant">Ask KhataPro AI</string>
+    <string name="low_stock_alerts">Low Stock Alerts</string>
+    <string name="overdue_customers">High Risk / Overdue</string>
+
+    <!-- General -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="search">Search</string>
+    <string name="share_whatsapp">WhatsApp</string>
+    <string name="export_pdf">PDF</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="upload_receipt">Upload Receipt</string>
+    <string name="give_udhaar">Give Udhaar</string>
+    <string name="got_payment">Got Payment</string>
+    <string name="currency_rs">Rs.</string>
 </resources>
