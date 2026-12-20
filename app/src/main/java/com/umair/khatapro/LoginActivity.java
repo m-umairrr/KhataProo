@@ -3,6 +3,7 @@ package com.umair.khatapro;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -18,6 +19,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.FirebaseException;
@@ -30,8 +32,12 @@ import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.umair.khatapro.data.local.SessionManager;
+import com.umair.khatapro.util.FirebaseConfigHelper;
 import com.umair.khatapro.util.InsetsHelper;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -41,12 +47,13 @@ public class LoginActivity extends BaseActivity {
     private FirebaseFirestore db;
     private CredentialManager credentialManager;
     private SessionManager session;
+    private boolean firebaseConfigured;
 
     private TextInputEditText etEmail, etPassword, etPhone, etOtp;
     private TextInputLayout tilOtp;
     private MaterialButton btnSendOtp;
     private MaterialButtonToggleGroup roleToggleGroup, authMethodToggle;
-    private View layoutEmailAuth, layoutPhoneAuth;
+    private View layoutEmailAuth, layoutPhoneAuth, cardFirebaseNotice;
 
     private String verificationId;
 
@@ -57,11 +64,23 @@ public class LoginActivity extends BaseActivity {
 
         InsetsHelper.applyStatusBarPadding(findViewById(R.id.loginHeader));
         session = new SessionManager(this);
-        try {
-            mAuth = FirebaseAuth.getInstance();
-            db = FirebaseFirestore.getInstance();
-        } catch (Exception ignored) {}
+        firebaseConfigured = FirebaseConfigHelper.isFirebaseConfigured(this);
+
+        if (firebaseConfigured) {
+            try {
+                mAuth = FirebaseAuth.getInstance();
+                db = FirebaseFirestore.getInstance();
+            } catch (Exception ignored) {
+                firebaseConfigured = false;
+            }
+        }
         credentialManager = CredentialManager.create(this);
+
+        cardFirebaseNotice = findViewById(R.id.cardFirebaseNotice);
+        if (cardFirebaseNotice != null) {
+            cardFirebaseNotice.setVisibility(firebaseConfigured ? View.GONE : View.VISIBLE);
+            cardFirebaseNotice.setOnClickListener(v -> showFirebaseSetupDialog());
+        }
 
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
@@ -103,42 +122,80 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void loginWithEmail() {
-        String email = String.valueOf(etEmail.getText()).trim();
+        String email = String.valueOf(etEmail.getText()).trim().toLowerCase(Locale.ROOT);
         String pass = String.valueOf(etPassword.getText()).trim();
 
-        if (email.isEmpty() || pass.length() < 6) {
-            Toast.makeText(this, "Enter valid email & 6+ char password", Toast.LENGTH_SHORT).show();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches() || pass.length() < 6) {
+            Toast.makeText(this, "Enter a valid email & 6+ char password", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (mAuth == null) {
-            Toast.makeText(this, "Firebase unavailable. Use Offline Demo Mode.", Toast.LENGTH_SHORT).show();
+
+        if (!firebaseConfigured || mAuth == null) {
+            String role = session.verifyLocalAccount(email, hashPassword(email, pass));
+            if (role != null) {
+                completeLocalAuth(email, role, "Signed in (Local Offline Account)");
+            } else if (!session.hasLocalAccount(email)) {
+                Toast.makeText(this, "Account not found locally. Tap 'Create Account' first!", Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, "Incorrect password for local account.", Toast.LENGTH_SHORT).show();
+            }
             return;
         }
+
         mAuth.signInWithEmailAndPassword(email, pass)
             .addOnSuccessListener(authResult -> verifyRoleAndRedirect(authResult.getUser()))
-            .addOnFailureListener(e -> Toast.makeText(this, "Login failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            .addOnFailureListener(e -> {
+                if (isInvalidApiKeyError(e)) {
+                    showFirebaseSetupDialog();
+                } else {
+                    Toast.makeText(this, "Login failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
     }
 
     private void registerWithEmail() {
-        String email = String.valueOf(etEmail.getText()).trim();
+        String email = String.valueOf(etEmail.getText()).trim().toLowerCase(Locale.ROOT);
         String pass = String.valueOf(etPassword.getText()).trim();
 
-        if (email.isEmpty() || pass.length() < 6) {
-            Toast.makeText(this, "Enter valid email & 6+ char password", Toast.LENGTH_SHORT).show();
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches() || pass.length() < 6) {
+            Toast.makeText(this, "Enter a valid email & 6+ char password", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (mAuth == null) {
-            Toast.makeText(this, "Firebase unavailable. Use Offline Demo Mode.", Toast.LENGTH_SHORT).show();
+
+        if (!firebaseConfigured || mAuth == null) {
+            String role = getSelectedRole();
+            boolean created = session.saveLocalAccount(email, hashPassword(email, pass), role);
+            if (!created) {
+                Toast.makeText(this, "Local account already exists. Tap 'Login' instead!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            completeLocalAuth(email, role, "Local offline account created!");
             return;
         }
+
         mAuth.createUserWithEmailAndPassword(email, pass)
             .addOnSuccessListener(authResult -> saveUserRole(authResult.getUser(), getSelectedRole()))
-            .addOnFailureListener(e -> Toast.makeText(this, "Signup failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            .addOnFailureListener(e -> {
+                if (isInvalidApiKeyError(e)) {
+                    showFirebaseSetupDialog();
+                } else {
+                    Toast.makeText(this, "Signup failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+    }
+
+    private void completeLocalAuth(String email, String role, String message) {
+        session.setDemoMode(true); // ensures cloud sync safely waits for real Firebase config
+        session.setRole(role);
+        session.setUserUid("local_" + Math.abs(email.hashCode()));
+        session.setUserEmail(email);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        navigateAfterAuth(role);
     }
 
     private void handlePhoneOtp() {
-        if (mAuth == null) {
-            Toast.makeText(this, "Firebase unavailable. Use Offline Demo Mode.", Toast.LENGTH_SHORT).show();
+        if (!firebaseConfigured || mAuth == null) {
+            showFirebaseSetupDialog();
             return;
         }
         if (verificationId == null) {
@@ -159,7 +216,8 @@ public class LoginActivity extends BaseActivity {
 
                     @Override
                     public void onVerificationFailed(@NonNull FirebaseException e) {
-                        Toast.makeText(LoginActivity.this, "OTP Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        if (isInvalidApiKeyError(e)) showFirebaseSetupDialog();
+                        else Toast.makeText(LoginActivity.this, "OTP Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     }
 
                     @Override
@@ -193,11 +251,11 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void startGoogleSignIn() {
-        String webClientId = getString(R.string.default_web_client_id);
-        if (webClientId.contains("PASTE_YOUR")) {
-            Toast.makeText(this, "Configure real Firebase google-services.json & web client ID, or use Demo Mode.", Toast.LENGTH_LONG).show();
+        if (!firebaseConfigured || !FirebaseConfigHelper.isGoogleSignInConfigured(this)) {
+            showFirebaseSetupDialog();
             return;
         }
+        String webClientId = getString(R.string.default_web_client_id);
         GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
             .setServerClientId(webClientId)
@@ -301,5 +359,40 @@ public class LoginActivity extends BaseActivity {
         }
         startActivity(intent);
         finish();
+    }
+
+    private boolean isInvalidApiKeyError(Exception e) {
+        if (e == null || e.getMessage() == null) return false;
+        String msg = e.getMessage().toLowerCase(Locale.ROOT);
+        return msg.contains("api key not valid") || msg.contains("invalid api key");
+    }
+
+    private void showFirebaseSetupDialog() {
+        new MaterialAlertDialogBuilder(this)
+            .setTitle("Connect Real Firebase Project")
+            .setMessage("Your app currently uses a placeholder API key in app/google-services.json.\n\n"
+                + "To enable live Firebase Auth, Google Sign-In, Phone OTP, Firestore & Storage:\n"
+                + "1. Open console.firebase.google.com and create a project.\n"
+                + "2. Add Android app with package: com.umair.khatapro\n"
+                + "3. Download google-services.json and replace app/google-services.json.\n"
+                + "4. Enable Email/Password, Phone, Google Auth, Firestore & Storage.\n"
+                + "5. Paste your Web Client ID into default_web_client_id in strings.xml.\n\n"
+                + "Meanwhile, Email Login/Signup works offline as a local account, or tap Continue Offline.")
+            .setPositiveButton("Continue Offline", (d, w) -> startOfflineDemoMode())
+            .setNegativeButton("OK", null)
+            .show();
+    }
+
+    private String hashPassword(String email, String password) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            String salted = "KhataProSalt:" + email + ":" + password;
+            byte[] digest = md.digest(salted.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format(Locale.US, "%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return Integer.toHexString((email + password).hashCode());
+        }
     }
 }

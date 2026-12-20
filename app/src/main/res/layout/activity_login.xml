@@ -72,6 +72,27 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
+                <!-- Shown only while placeholder google-services.json is bundled -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardFirebaseNotice"
+                    style="@style/Widget.KhataPro.Card.Flat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/accent_gold_soft"
+                    app:cardCornerRadius="12dp"
+                    app:strokeColor="#FDE68A">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="11dp"
+                        android:text="⚠ Placeholder Firebase API key detected. Login &amp; Signup will use local offline accounts until you replace app/google-services.json."
+                        android:textColor="@color/accent_gold_dark"
+                        android:textSize="11.5sp" />
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Role Toggle -->
                 <TextView
                     android:layout_width="wrap_content"
@@ -98,7 +119,10 @@
                         android:layout_weight="1"
                         android:text="@string/role_owner"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:textColor="@color/toggle_btn_text"
+                        app:backgroundTint="@color/toggle_btn_bg"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="@color/toggle_btn_stroke" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRoleStaff"
@@ -108,7 +132,10 @@
                         android:layout_weight="1"
                         android:text="@string/role_staff"
                         android:textAllCaps="false"
-                        app:cornerRadius="12dp" />
+                        android:textColor="@color/toggle_btn_text"
+                        app:backgroundTint="@color/toggle_btn_bg"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="@color/toggle_btn_stroke" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <!-- Auth Method Tabs: Email vs Phone OTP -->
@@ -129,8 +156,11 @@
                         android:layout_weight="1"
                         android:text="Email"
                         android:textAllCaps="false"
+                        android:textColor="@color/toggle_btn_text"
                         android:textSize="13sp"
-                        app:cornerRadius="10dp" />
+                        app:backgroundTint="@color/toggle_btn_bg"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/toggle_btn_stroke" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnTabPhone"
@@ -140,8 +170,11 @@
                         android:layout_weight="1"
                         android:text="Phone OTP"
                         android:textAllCaps="false"
+                        android:textColor="@color/toggle_btn_text"
                         android:textSize="13sp"
-                        app:cornerRadius="10dp" />
+                        app:backgroundTint="@color/toggle_btn_bg"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/toggle_btn_stroke" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <!-- Email Auth Container -->
