@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="780dp"
+    android:viewportWidth="360"
+    android:viewportHeight="780">
+
+    <!-- Deep Emerald-to-Forest Gradient -->
+    <path android:pathData="M0,0h360v780h-360z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="360"
+                android:endY="780"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF043A2C" android:offset="0" />
+                <item android:color="#FF064E3B" android:offset="0.4" />
+                <item android:color="#FF0D7A5F" android:offset="0.82" />
+                <item android:color="#FF0F9D78" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft Radial Center Glow Behind Emblem -->
+    <path android:pathData="M180,310m-210,0a210,210 0,1 1,420 0a210,210 0,1 1,-420 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="180"
+                android:centerY="310"
+                android:gradientRadius="210"
+                android:type="radial">
+                <item android:color="#3334D399" android:offset="0" />
+                <item android:color="#0034D399" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Decorative Concentric Ledger Rings -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M180,310m-118,0a118,118 0,1 1,236 0a118,118 0,1 1,-236 0"
+        android:strokeWidth="1"
+        android:strokeColor="#1FFFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M180,310m-168,0a168,168 0,1 1,336 0a168,168 0,1 1,-336 0"
+        android:strokeWidth="1"
+        android:strokeColor="#12FFFFFF" />
+
+    <!-- Flowing Bottom Translucent Wave -->
+    <path
+        android:fillColor="#0F000000"
+        android:pathData="M0,650 C90,610 180,685 270,645 C315,625 340,635 360,642 L360,780 L0,780 Z" />
+
+    <!-- Subtle Top-Right Decorative Arc -->
+    <path
+        android:fillColor="#0DFFFFFF"
+        android:pathData="M240,0 C240,86 290,145 360,160 L360,0 Z" />
+
+    <!-- Subtle Ledger Grid Lines (Top Left) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,96 L94,96 M24,110 L76,110 M24,124 L62,124"
+        android:strokeWidth="1.5"
+        android:strokeColor="#14FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Golden Accent Dot -->
+    <path
+        android:fillColor="#66FCD34D"
+        android:pathData="M292,226m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#44FFFFFF"
+        android:pathData="M68,408m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+</vector>

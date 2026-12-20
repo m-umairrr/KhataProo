@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="328dp"
+    android:height="190dp"
+    android:viewportWidth="328"
+    android:viewportHeight="190">
+
+    <!-- Main Rounded Dark Emerald Fintech Card -->
+    <path android:pathData="M22,0 L306,0 C318.2,0 328,9.8 328,22 L328,168 C328,180.2 318.2,190 306,190 L22,190 C9.8,190 0,180.2 0,168 L0,22 C0,9.8 9.8,0 22,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="328"
+                android:endY="190"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF05382C" android:offset="0" />
+                <item android:color="#FF0B5D4A" android:offset="0.58" />
+                <item android:color="#FF0E7C61" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Soft Gloss Orb (Top Right) -->
+    <path android:pathData="M295,12 m-95,0 a95,95 0,1 1,190 0 a95,95 0,1 1,-190 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="295"
+                android:centerY="12"
+                android:gradientRadius="95"
+                android:type="radial">
+                <item android:color="#2E34D399" android:offset="0" />
+                <item android:color="#0034D399" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Decorative Hairline Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M220,190 C248,132 288,108 328,104"
+        android:strokeWidth="1.2"
+        android:strokeColor="#1FFFFFFF" />
+</vector>

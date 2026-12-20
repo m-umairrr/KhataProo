@@ -14,7 +14,6 @@ import android.view.animation.TranslateAnimation;
 import android.widget.Toast;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.umair.khatapro.data.local.SessionManager;
 import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.util.InsetsHelper;
@@ -96,7 +95,7 @@ public class SplashActivity extends BaseActivity {
         } catch (Exception ignored) {}
 
         if (session.isDemoMode()) {
-            maybePromptBiometricAndGo(session.getRole());
+            maybePromptBiometricAndGo();
             return;
         }
 
@@ -105,21 +104,14 @@ public class SplashActivity extends BaseActivity {
             finish();
         } else {
             final FirebaseUser user = currentUser;
-            FirebaseFirestore.getInstance().collection("users")
-                .document(user.getUid())
-                .get()
-                .addOnSuccessListener(doc -> {
-                    String role = doc.getString("role");
-                    if (role != null) session.setRole(role);
-                    session.setUserUid(user.getUid());
-                    if (user.getEmail() != null) session.setUserEmail(user.getEmail());
-                    maybePromptBiometricAndGo(role != null ? role : session.getRole());
-                })
-                .addOnFailureListener(e -> maybePromptBiometricAndGo(session.getRole()));
+            session.setRole("owner");
+            session.setUserUid(user.getUid());
+            if (user.getEmail() != null) session.setUserEmail(user.getEmail());
+            maybePromptBiometricAndGo();
         }
     }
 
-    private void maybePromptBiometricAndGo(String role) {
+    private void maybePromptBiometricAndGo() {
         if (session.isBiometricEnabled() && SecurityHelper.isBiometricAvailable(this)) {
             SecurityHelper.promptBiometric(this,
                 "Unlock KhataPro",
@@ -127,7 +119,7 @@ public class SplashActivity extends BaseActivity {
                 new SecurityHelper.AuthCallback() {
                     @Override
                     public void onSuccess() {
-                        redirect(role);
+                        redirect();
                     }
 
                     @Override
@@ -138,14 +130,12 @@ public class SplashActivity extends BaseActivity {
                     }
                 });
         } else {
-            redirect(role);
+            redirect();
         }
     }
 
-    private void redirect(String role) {
-        if ("staff".equalsIgnoreCase(role)) {
-            startActivity(new Intent(this, StaffDashboardActivity.class));
-        } else if (!session.isSetupDone()) {
+    private void redirect() {
+        if (!session.isSetupDone()) {
             startActivity(new Intent(this, BusinessSetupActivity.class));
         } else {
             startActivity(new Intent(this, MainActivity.class));

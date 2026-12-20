@@ -1,55 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand Palette (Deep Emerald & Teal) -->
-    <color name="primary_green">#0D7A5F</color>
-    <color name="primary_dark">#064E3B</color>
-    <color name="primary_mid">#0F9D78</color>
-    <color name="primary_soft">#E6F4F0</color>
-    <color name="primary_border">#B8E0D4</color>
+    <!-- Executive Pine Emerald & Obsidian Palette -->
+    <color name="primary_green">#0B5D4A</color>
+    <color name="primary_dark">#05382C</color>
+    <color name="primary_mid">#0E7C61</color>
+    <color name="primary_bright">#109876</color>
+    <color name="primary_soft">#E7F5F1</color>
+    <color name="primary_border">#BFE3D8</color>
 
-    <!-- Accent & Status Palette -->
-    <color name="accent_gold">#F59E0B</color>
-    <color name="accent_gold_dark">#B45309</color>
-    <color name="accent_gold_soft">#FEF3C7</color>
+    <!-- Burnished Gold & Status Tokens -->
+    <color name="accent_gold">#D97706</color>
+    <color name="accent_gold_bright">#F59E0B</color>
+    <color name="accent_gold_dark">#92400E</color>
+    <color name="accent_gold_soft">#FFF8EB</color>
 
-    <color name="income_green">#059669</color>
-    <color name="income_soft">#ECFDF5</color>
+    <color name="income_green">#067647</color>
+    <color name="income_soft">#ECFDF3</color>
 
-    <color name="danger_red">#DC2626</color>
-    <color name="danger_dark">#991B1B</color>
-    <color name="danger_soft">#FEF2F2</color>
+    <color name="danger_red">#D92D20</color>
+    <color name="danger_dark">#912018</color>
+    <color name="danger_soft">#FEF3F2</color>
 
-    <color name="info_blue">#2563EB</color>
-    <color name="info_soft">#EFF6FF</color>
+    <color name="info_blue">#2970FF</color>
+    <color name="info_soft">#EFF4FF</color>
 
-    <color name="purple_ai">#7C3AED</color>
-    <color name="purple_ai_soft">#F5F3FF</color>
+    <color name="purple_ai">#6938EF</color>
+    <color name="purple_ai_dark">#4A1FB8</color>
+    <color name="purple_ai_soft">#F4F3FF</color>
 
     <color name="whatsapp_green">#16A34A</color>
     <color name="whatsapp_soft">#DCFCE7</color>
 
-    <!-- Neutral Surface & Typography -->
-    <color name="bg_light">#F3F6F5</color>
+    <!-- Refined Neutral Surface & Typography -->
+    <color name="bg_light">#F6F8F9</color>
     <color name="bg_surface">#FFFFFF</color>
     <color name="bg_input">#F8FAFC</color>
-    <color name="divider">#E2E8F0</color>
-    <color name="border_subtle">#E5EBF0</color>
-    <color name="chip_unselected">#EEF2F1</color>
+    <color name="bg_subtle">#F1F5F9</color>
+    <color name="divider">#E8EDF2</color>
+    <color name="border_subtle">#E4EAF0</color>
+    <color name="ripple_soft">#140B5D4A</color>
+    <color name="ripple_light">#2EFFFFFF</color>
+    <color name="chip_unselected">#EEF2F5</color>
 
-    <color name="text_dark">#0F172A</color>
-    <color name="text_secondary">#475569</color>
+    <color name="text_dark">#0B1220</color>
+    <color name="text_secondary">#334155</color>
     <color name="text_muted">#64748B</color>
-    <color name="text_on_primary_muted">#D1FAE5</color>
+    <color name="text_on_primary_muted">#C6F0E4</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
 
-    <!-- Chart Colors -->
-    <color name="chart_revenue">#0D7A5F</color>
-    <color name="chart_expense">#EF4444</color>
-    <color name="chart_profit">#F59E0B</color>
-    <color name="chart_blue">#2563EB</color>
-    <color name="chart_purple">#8B5CF6</color>
-    <color name="chart_teal">#14B8A6</color>
-    <color name="chart_grid">#E2E8F0</color>
+    <!-- Chart Palette -->
+    <color name="chart_revenue">#0B5D4A</color>
+    <color name="chart_revenue_top">#14B88E</color>
+    <color name="chart_expense">#F59E0B</color>
+    <color name="chart_expense_top">#FBBF24</color>
+    <color name="chart_profit">#067647</color>
+    <color name="chart_blue">#2970FF</color>
+    <color name="chart_purple">#6938EF</color>
+    <color name="chart_teal">#0D9488</color>
+    <color name="chart_grid">#E8EDF2</color>
+
+    <!-- Deterministic Customer Avatar Colors -->
+    <color name="avatar_bg_1">#E7F5F1</color>
+    <color name="avatar_fg_1">#0B5D4A</color>
+    <color name="avatar_bg_2">#EFF4FF</color>
+    <color name="avatar_fg_2">#1D4ED8</color>
+    <color name="avatar_bg_3">#F4F3FF</color>
+    <color name="avatar_fg_3">#5B21B6</color>
+    <color name="avatar_bg_4">#FFF8EB</color>
+    <color name="avatar_fg_4">#B45309</color>
+    <color name="avatar_bg_5">#FEF3F2</color>
+    <color name="avatar_fg_5">#B42318</color>
+    <color name="avatar_bg_6">#ECFEFF</color>
+    <color name="avatar_fg_6">#0E7490</color>
 </resources>

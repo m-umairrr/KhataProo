@@ -13,8 +13,6 @@
     <!-- Auth -->
     <string name="welcome_title">Welcome to KhataPro</string>
     <string name="welcome_subtitle">Digitize udhaar, inventory &amp; daily profit</string>
-    <string name="role_owner">Shopkeeper</string>
-    <string name="role_staff">Staff</string>
     <string name="login">Login</string>
     <string name="create_account">Create Account</string>
     <string name="continue_google">Continue with Google</string>

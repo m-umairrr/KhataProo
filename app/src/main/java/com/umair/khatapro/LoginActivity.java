@@ -52,7 +52,7 @@ public class LoginActivity extends BaseActivity {
     private TextInputEditText etEmail, etPassword, etPhone, etOtp;
     private TextInputLayout tilOtp;
     private MaterialButton btnSendOtp;
-    private MaterialButtonToggleGroup roleToggleGroup, authMethodToggle;
+    private MaterialButtonToggleGroup authMethodToggle;
     private View layoutEmailAuth, layoutPhoneAuth, cardFirebaseNotice;
 
     private String verificationId;
@@ -88,7 +88,6 @@ public class LoginActivity extends BaseActivity {
         etOtp = findViewById(R.id.etOtp);
         tilOtp = findViewById(R.id.tilOtp);
         btnSendOtp = findViewById(R.id.btnSendOtp);
-        roleToggleGroup = findViewById(R.id.roleToggleGroup);
         authMethodToggle = findViewById(R.id.authMethodToggle);
         layoutEmailAuth = findViewById(R.id.layoutEmailAuth);
         layoutPhoneAuth = findViewById(R.id.layoutPhoneAuth);
@@ -107,18 +106,13 @@ public class LoginActivity extends BaseActivity {
         findViewById(R.id.btnOfflineDemo).setOnClickListener(v -> startOfflineDemoMode());
     }
 
-    private String getSelectedRole() {
-        return (roleToggleGroup.getCheckedButtonId() == R.id.btnRoleStaff) ? "staff" : "owner";
-    }
-
     private void startOfflineDemoMode() {
-        String role = getSelectedRole();
         session.setDemoMode(true);
-        session.setRole(role);
-        session.setUserUid("local_demo_" + role);
-        session.setUserEmail("staff".equals(role) ? "staff@khatapro.pk" : "owner@khatapro.pk");
-        Toast.makeText(this, "Offline Demo Mode active (" + role + ")", Toast.LENGTH_SHORT).show();
-        navigateAfterAuth(role);
+        session.setRole("owner");
+        session.setUserUid("local_demo_user");
+        session.setUserEmail("owner@khatapro.pk");
+        Toast.makeText(this, "Offline Demo Mode active", Toast.LENGTH_SHORT).show();
+        navigateAfterAuth();
     }
 
     private void loginWithEmail() {
@@ -133,7 +127,7 @@ public class LoginActivity extends BaseActivity {
         if (!firebaseConfigured || mAuth == null) {
             String role = session.verifyLocalAccount(email, hashPassword(email, pass));
             if (role != null) {
-                completeLocalAuth(email, role, "Signed in (Local Offline Account)");
+                completeLocalAuth(email, "Signed in (Local Offline Account)");
             } else if (!session.hasLocalAccount(email)) {
                 Toast.makeText(this, "Account not found locally. Tap 'Create Account' first!", Toast.LENGTH_LONG).show();
             } else {
@@ -143,7 +137,7 @@ public class LoginActivity extends BaseActivity {
         }
 
         mAuth.signInWithEmailAndPassword(email, pass)
-            .addOnSuccessListener(authResult -> verifyRoleAndRedirect(authResult.getUser()))
+            .addOnSuccessListener(authResult -> verifyAndRedirect(authResult.getUser()))
             .addOnFailureListener(e -> {
                 if (isInvalidApiKeyError(e)) {
                     showFirebaseSetupDialog();
@@ -163,18 +157,17 @@ public class LoginActivity extends BaseActivity {
         }
 
         if (!firebaseConfigured || mAuth == null) {
-            String role = getSelectedRole();
-            boolean created = session.saveLocalAccount(email, hashPassword(email, pass), role);
+            boolean created = session.saveLocalAccount(email, hashPassword(email, pass), "owner");
             if (!created) {
                 Toast.makeText(this, "Local account already exists. Tap 'Login' instead!", Toast.LENGTH_SHORT).show();
                 return;
             }
-            completeLocalAuth(email, role, "Local offline account created!");
+            completeLocalAuth(email, "Local offline account created!");
             return;
         }
 
         mAuth.createUserWithEmailAndPassword(email, pass)
-            .addOnSuccessListener(authResult -> saveUserRole(authResult.getUser(), getSelectedRole()))
+            .addOnSuccessListener(authResult -> saveUserProfile(authResult.getUser()))
             .addOnFailureListener(e -> {
                 if (isInvalidApiKeyError(e)) {
                     showFirebaseSetupDialog();
@@ -184,13 +177,13 @@ public class LoginActivity extends BaseActivity {
             });
     }
 
-    private void completeLocalAuth(String email, String role, String message) {
+    private void completeLocalAuth(String email, String message) {
         session.setDemoMode(true); // ensures cloud sync safely waits for real Firebase config
-        session.setRole(role);
+        session.setRole("owner");
         session.setUserUid("local_" + Math.abs(email.hashCode()));
         session.setUserEmail(email);
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-        navigateAfterAuth(role);
+        navigateAfterAuth();
     }
 
     private void handlePhoneOtp() {
@@ -245,7 +238,7 @@ public class LoginActivity extends BaseActivity {
         mAuth.signInWithCredential(credential)
             .addOnSuccessListener(res -> {
                 FirebaseUser user = res.getUser();
-                if (user != null) saveUserRole(user, getSelectedRole());
+                if (user != null) saveUserProfile(user);
             })
             .addOnFailureListener(e -> Toast.makeText(this, "Invalid OTP: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
@@ -297,24 +290,24 @@ public class LoginActivity extends BaseActivity {
                 if (user == null) return;
                 db.collection("users").document(user.getUid()).get()
                     .addOnSuccessListener(doc -> {
-                        if (doc.exists() && doc.contains("role")) {
+                        if (doc.exists()) {
                             session.setDemoMode(false);
-                            session.setRole(doc.getString("role"));
+                            session.setRole("owner");
                             session.setUserUid(user.getUid());
                             if (user.getEmail() != null) session.setUserEmail(user.getEmail());
-                            navigateAfterAuth(doc.getString("role"));
+                            navigateAfterAuth();
                         } else {
-                            saveUserRole(user, getSelectedRole());
+                            saveUserProfile(user);
                         }
                     });
             })
             .addOnFailureListener(e -> Toast.makeText(this, "Firebase Auth Failed", Toast.LENGTH_SHORT).show());
     }
 
-    private void saveUserRole(FirebaseUser user, String role) {
+    private void saveUserProfile(FirebaseUser user) {
         if (user == null) return;
         session.setDemoMode(false);
-        session.setRole(role);
+        session.setRole("owner");
         session.setUserUid(user.getUid());
         session.setUserEmail(user.getEmail() != null ? user.getEmail() : user.getPhoneNumber());
 
@@ -322,41 +315,26 @@ public class LoginActivity extends BaseActivity {
         userData.put("uid", user.getUid());
         userData.put("email", user.getEmail());
         userData.put("phone", user.getPhoneNumber());
-        userData.put("role", role);
+        userData.put("role", "owner");
 
         db.collection("users").document(user.getUid()).set(userData)
-            .addOnSuccessListener(unused -> navigateAfterAuth(role))
-            .addOnFailureListener(e -> navigateAfterAuth(role));
+            .addOnSuccessListener(unused -> navigateAfterAuth())
+            .addOnFailureListener(e -> navigateAfterAuth());
     }
 
-    private void verifyRoleAndRedirect(FirebaseUser user) {
+    private void verifyAndRedirect(FirebaseUser user) {
         if (user == null) return;
         session.setDemoMode(false);
+        session.setRole("owner");
         session.setUserUid(user.getUid());
         session.setUserEmail(user.getEmail() != null ? user.getEmail() : user.getPhoneNumber());
-
-        db.collection("users").document(user.getUid()).get()
-            .addOnSuccessListener(doc -> {
-                String savedRole = doc.getString("role");
-                String finalRole = savedRole != null ? savedRole : getSelectedRole();
-                session.setRole(finalRole);
-                navigateAfterAuth(finalRole);
-            })
-            .addOnFailureListener(e -> {
-                session.setRole(getSelectedRole());
-                navigateAfterAuth(getSelectedRole());
-            });
+        navigateAfterAuth();
     }
 
-    private void navigateAfterAuth(String role) {
-        Intent intent;
-        if ("staff".equalsIgnoreCase(role)) {
-            intent = new Intent(this, StaffDashboardActivity.class);
-        } else if (!session.isSetupDone()) {
-            intent = new Intent(this, BusinessSetupActivity.class);
-        } else {
-            intent = new Intent(this, MainActivity.class);
-        }
+    private void navigateAfterAuth() {
+        Intent intent = !session.isSetupDone()
+            ? new Intent(this, BusinessSetupActivity.class)
+            : new Intent(this, MainActivity.class);
         startActivity(intent);
         finish();
     }

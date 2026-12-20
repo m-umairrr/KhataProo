@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">کھاتہ پرو</string>
+    <string name="app_tagline">سمارٹ کاروبار، انوینٹری اور ادھار مینیجر</string>
+
+    <string name="nav_home">ہوم</string>
+    <string name="nav_customers">گاہک</string>
+    <string name="nav_inventory">اسٹاک</string>
+    <string name="nav_reports">رپورٹس</string>
+
+    <string name="welcome_title">کھاتہ پرو میں خوش آمدید</string>
+    <string name="welcome_subtitle">ادھار، اسٹاک اور روزانہ منافع ڈیجیٹل بنائیں</string>
+    <string name="login">لاگ ان</string>
+    <string name="create_account">نیا اکاؤنٹ بنائیں</string>
+    <string name="continue_google">گوگل سے جاری رکھیں</string>
+    <string name="continue_offline">ڈیمو / آف لائن موڈ</string>
+
+    <string name="total_udhaar">کل قابل وصول ادھار</string>
+    <string name="todays_sales">آج کی فروخت</string>
+    <string name="todays_expenses">آج کے اخراجات</string>
+    <string name="est_profit">اندازاً خالص منافع</string>
+    <string name="stock_value">اسٹاک کی مالیت</string>
+    <string name="quick_actions">فوری کام</string>
+    <string name="action_new_sale">نیا بل</string>
+    <string name="action_add_udhaar">کھاتہ لکھیں</string>
+    <string name="action_voice_khata">وائس کھاتہ</string>
+    <string name="action_expenses">اخراجات</string>
+    <string name="action_scan_bill">بل اسکین</string>
+    <string name="action_settings">بیک اپ</string>
+    <string name="ask_assistant">کھاتہ پرو اے آئی سے پوچھیں</string>
+    <string name="low_stock_alerts">کم اسٹاک الرٹ</string>
+    <string name="overdue_customers">زیادہ رسک گاہک</string>
+
+    <string name="save">محفوظ کریں</string>
+    <string name="cancel">منسوخ</string>
+    <string name="delete">حذف کریں</string>
+    <string name="edit">ترمیم</string>
+    <string name="search">تلاش کریں</string>
+    <string name="share_whatsapp">واٹس ایپ</string>
+    <string name="export_pdf">پی ڈی ایف</string>
+    <string name="sync_now">سنک کریں</string>
+    <string name="upload_receipt">رسید اپ لوڈ</string>
+    <string name="give_udhaar">ادھار دیا</string>
+    <string name="got_payment">وصولی ہوئی</string>
+    <string name="currency_rs">روپے</string>
+</resources>

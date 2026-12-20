@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left Page (Crisp White) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M24,27 C24,24.2 26.2,22 29,22 L51.5,22 C52.9,22 54,23.1 54,24.5 L54,77 C52.8,75.6 51.2,74.8 49.5,74.8 L29,74.8 C26.2,74.8 24,72.6 24,69.8 Z" />
+
+    <!-- Right Page (Soft Mint-White) -->
+    <path
+        android:fillColor="#FFE6F4F0"
+        android:pathData="M54,24.5 C54,23.1 55.1,22 56.5,22 L79,22 C81.8,22 84,24.2 84,27 L84,69.8 C84,72.6 81.8,74.8 79,74.8 L58.5,74.8 C56.8,74.8 55.2,75.6 54,77 Z" />
+
+    <!-- Gold Spine Bottom Base -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M21,74 L87,74 C87,78.4 83.4,82 79,82 L57.5,82 C55.8,82 54.6,83.4 54,84.4 C53.4,83.4 52.2,82 50.5,82 L29,82 C24.6,82 21,78.4 21,74 Z" />
+
+    <!-- Center Crease -->
+    <path
+        android:fillColor="#FFCBD5E1"
+        android:pathData="M53,23 L55,23 L55,76 L53,76 Z" />
+
+    <!-- Bookmark Ribbon -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M31,22 L38,22 L38,40 L34.5,36.8 L31,40 Z" />
+
+    <!-- Ledger Lines -->
+    <path
+        android:fillColor="#FF0D7A5F"
+        android:pathData="M31,47 h16 a1.5,1.5 0 0,1 0,3 h-16 a1.5,1.5 0 0,1 0,-3 z" />
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M31,55 h13 a1.5,1.5 0 0,1 0,3 h-13 a1.5,1.5 0 0,1 0,-3 z" />
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M31,63 h16 a1.5,1.5 0 0,1 0,3 h-16 a1.5,1.5 0 0,1 0,-3 z" />
+
+    <!-- Rising Profit Bars -->
+    <path
+        android:fillColor="#FF10B981"
+        android:pathData="M60,57 h5 v11 h-5 z" />
+    <path
+        android:fillColor="#FF0D7A5F"
+        android:pathData="M67.5,48 h5 v20 h-5 z" />
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M75,37 h5 v31 h-5 z" />
+
+    <!-- Smart AI Spark -->
+    <path
+        android:fillColor="#FFFCD34D"
+        android:pathData="M81,12 C81,17.5 83,19.5 88.5,19.5 C83,19.5 81,21.5 81,27 C81,21.5 79,19.5 73.5,19.5 C79,19.5 81,17.5 81,12 Z" />
+</vector>
