@@ -18,15 +18,16 @@ import java.util.List;
 
 public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
 
-    public interface OnProductClick {
-        void onClick(Product product);
+    public interface OnProductActionListener {
+        void onEdit(Product product);
+        void onDelete(Product product);
     }
 
     private final List<Product> items = new ArrayList<>();
     private final String currency;
-    private final OnProductClick listener;
+    private final OnProductActionListener listener;
 
-    public ProductAdapter(String currency, OnProductClick listener) {
+    public ProductAdapter(String currency, OnProductActionListener listener) {
         this.currency = currency;
         this.listener = listener;
     }
@@ -52,6 +53,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
             + "  •  Sell " + FormatUtil.money(currency, p.salePrice));
         h.tvStock.setText(String.valueOf(p.stockQty));
         h.tvUnit.setText(p.unit);
+        h.tvSkuHint.setText(p.sku != null && !p.sku.isEmpty()
+            ? "SKU: " + p.sku
+            : "Reorder at " + p.reorderThreshold + " " + p.unit);
 
         int healthyRef = Math.max(10, p.reorderThreshold * 3);
         int pct = Math.min(100, Math.max(6, (int) ((p.stockQty * 100.0) / healthyRef)));
@@ -89,7 +93,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
             h.ivIcon.setImageTintList(ColorStateList.valueOf(color));
         }
 
-        h.itemView.setOnClickListener(v -> listener.onClick(p));
+        h.itemView.setOnClickListener(v -> listener.onEdit(p));
+        h.btnEdit.setOnClickListener(v -> listener.onEdit(p));
+        h.btnDelete.setOnClickListener(v -> listener.onDelete(p));
     }
 
     @Override
@@ -100,7 +106,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
     static class VH extends RecyclerView.ViewHolder {
         ImageView ivIcon;
         ProgressBar pbStock;
-        TextView tvName, tvMeta, tvForecast, tvStock, tvUnit;
+        TextView tvName, tvMeta, tvForecast, tvStock, tvUnit, tvSkuHint;
+        View btnEdit, btnDelete;
         VH(@NonNull View v) {
             super(v);
             ivIcon = v.findViewById(R.id.ivProdIcon);
@@ -110,6 +117,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
             tvForecast = v.findViewById(R.id.tvProdForecast);
             tvStock = v.findViewById(R.id.tvProdStock);
             tvUnit = v.findViewById(R.id.tvProdUnit);
+            tvSkuHint = v.findViewById(R.id.tvProdSkuHint);
+            btnEdit = v.findViewById(R.id.btnProdEdit);
+            btnDelete = v.findViewById(R.id.btnProdDelete);
         }
     }
 }

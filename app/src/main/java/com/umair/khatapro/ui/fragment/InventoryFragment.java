@@ -9,12 +9,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.umair.khatapro.AddEditProductActivity;
 import com.umair.khatapro.R;
 import com.umair.khatapro.data.model.Product;
@@ -51,10 +53,26 @@ public class InventoryFragment extends Fragment {
 
         RecyclerView rv = v.findViewById(R.id.rvProducts);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new ProductAdapter(repo.getSession().getCurrency(), product -> {
-            Intent i = new Intent(requireContext(), AddEditProductActivity.class);
-            i.putExtra("product_id", product.id);
-            startActivity(i);
+        adapter = new ProductAdapter(repo.getSession().getCurrency(), new ProductAdapter.OnProductActionListener() {
+            @Override
+            public void onEdit(Product product) {
+                Intent i = new Intent(requireContext(), AddEditProductActivity.class);
+                i.putExtra("product_id", product.id);
+                startActivity(i);
+            }
+
+            @Override
+            public void onDelete(Product product) {
+                new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Delete Product?")
+                    .setMessage("Remove \"" + product.name + "\" from inventory?")
+                    .setPositiveButton("Delete", (d, w) -> {
+                        repo.deleteProduct(product.id);
+                        Toast.makeText(requireContext(), product.name + " deleted", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+            }
         });
         rv.setAdapter(adapter);
 

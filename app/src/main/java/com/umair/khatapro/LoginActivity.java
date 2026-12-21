@@ -269,14 +269,21 @@ public class LoginActivity extends BaseActivity {
                     Credential credential = result.getCredential();
                     if (credential instanceof CustomCredential &&
                         credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
-                        GoogleIdTokenCredential idTokenCredential = GoogleIdTokenCredential.createFrom(credential.getData());
-                        firebaseAuthWithGoogle(idTokenCredential.getIdToken());
+                        try {
+                            GoogleIdTokenCredential idTokenCredential = GoogleIdTokenCredential.createFrom(credential.getData());
+                            Toast.makeText(LoginActivity.this, "Signing in with Google...", Toast.LENGTH_SHORT).show();
+                            firebaseAuthWithGoogle(idTokenCredential.getIdToken());
+                        } catch (Exception ex) {
+                            Toast.makeText(LoginActivity.this, "Google token error: " + ex.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        Toast.makeText(LoginActivity.this, "Unexpected credential type: " + credential.getType(), Toast.LENGTH_LONG).show();
                     }
                 }
 
                 @Override
                 public void onError(@NonNull GetCredentialException e) {
-                    Toast.makeText(LoginActivity.this, "Google Sign-In Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "Google Sign-In Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             }
         );
@@ -287,21 +294,16 @@ public class LoginActivity extends BaseActivity {
         mAuth.signInWithCredential(credential)
             .addOnSuccessListener(authResult -> {
                 FirebaseUser user = authResult.getUser();
-                if (user == null) return;
-                db.collection("users").document(user.getUid()).get()
-                    .addOnSuccessListener(doc -> {
-                        if (doc.exists()) {
-                            session.setDemoMode(false);
-                            session.setRole("owner");
-                            session.setUserUid(user.getUid());
-                            if (user.getEmail() != null) session.setUserEmail(user.getEmail());
-                            navigateAfterAuth();
-                        } else {
-                            saveUserProfile(user);
-                        }
-                    });
+                if (user == null) {
+                    Toast.makeText(this, "Sign-in returned empty user.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                // Enter the app immediately after Firebase Auth succeeds; sync profile in background
+                saveUserProfile(user);
             })
-            .addOnFailureListener(e -> Toast.makeText(this, "Firebase Auth Failed", Toast.LENGTH_SHORT).show());
+            .addOnFailureListener(e ->
+                Toast.makeText(this, "Google Firebase Auth Failed: " + e.getMessage(), Toast.LENGTH_LONG).show()
+            );
     }
 
     private void saveUserProfile(FirebaseUser user) {
@@ -309,17 +311,25 @@ public class LoginActivity extends BaseActivity {
         session.setDemoMode(false);
         session.setRole("owner");
         session.setUserUid(user.getUid());
-        session.setUserEmail(user.getEmail() != null ? user.getEmail() : user.getPhoneNumber());
+        String contact = user.getEmail() != null ? user.getEmail() : user.getPhoneNumber();
+        session.setUserEmail(contact != null ? contact : "owner@khatapro.pk");
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("uid", user.getUid());
-        userData.put("email", user.getEmail());
-        userData.put("phone", user.getPhoneNumber());
-        userData.put("role", "owner");
+        if (db != null) {
+            try {
+                Map<String, Object> userData = new HashMap<>();
+                userData.put("uid", user.getUid());
+                userData.put("email", user.getEmail());
+                userData.put("phone", user.getPhoneNumber());
+                userData.put("role", "owner");
+                userData.put("updatedAt", System.currentTimeMillis());
 
-        db.collection("users").document(user.getUid()).set(userData)
-            .addOnSuccessListener(unused -> navigateAfterAuth())
-            .addOnFailureListener(e -> navigateAfterAuth());
+                // Fire-and-forget merge so missing Firestore DB or slow network never blocks login
+                db.collection("users").document(user.getUid())
+                    .set(userData, com.google.firebase.firestore.SetOptions.merge());
+            } catch (Exception ignored) {}
+        }
+
+        navigateAfterAuth();
     }
 
     private void verifyAndRedirect(FirebaseUser user) {

@@ -53,4 +53,5 @@ dependencies {
 
     // Glide for Image Loading
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("com.google.firebase:firebase-analytics")
 }

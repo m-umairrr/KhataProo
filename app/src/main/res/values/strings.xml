@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">KhataPro</string>
     <string name="app_tagline">Smart Business, Inventory &amp; Udhaar Manager</string>
-    <string name="default_web_client_id">PASTE_YOUR_WEB_CLIENT_ID_HERE</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>

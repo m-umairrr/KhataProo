@@ -91,6 +91,8 @@ public class ReportsFragment extends Fragment {
             int idx = 0;
             for (Customer c : s.topDebtors) {
                 View card = inflater.inflate(R.layout.item_customer, topDebtorsContainer, false);
+                View actionRow = card.findViewById(R.id.customerActionRow);
+                if (actionRow != null) actionRow.setVisibility(View.GONE);
                 TextView tvAvatar = card.findViewById(R.id.tvCustAvatar);
                 TextView tvName = card.findViewById(R.id.tvCustName);
                 TextView tvPhone = card.findViewById(R.id.tvCustPhone);

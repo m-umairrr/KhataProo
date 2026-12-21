@@ -16,8 +16,10 @@ import java.util.List;
 
 public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.VH> {
 
-    public interface OnCustomerClick {
+    public interface OnCustomerActionListener {
         void onClick(Customer customer);
+        void onEdit(Customer customer);
+        void onDelete(Customer customer);
     }
 
     private static final int[] AVATAR_BGS = {
@@ -31,9 +33,9 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.VH> {
 
     private final List<Customer> items = new ArrayList<>();
     private final String currency;
-    private final OnCustomerClick listener;
+    private final OnCustomerActionListener listener;
 
-    public CustomerAdapter(String currency, OnCustomerClick listener) {
+    public CustomerAdapter(String currency, OnCustomerActionListener listener) {
         this.currency = currency;
         this.listener = listener;
     }
@@ -92,6 +94,8 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.VH> {
         }
 
         h.itemView.setOnClickListener(v -> listener.onClick(c));
+        h.btnEdit.setOnClickListener(v -> listener.onEdit(c));
+        h.btnDelete.setOnClickListener(v -> listener.onDelete(c));
     }
 
     @Override
@@ -101,6 +105,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.VH> {
 
     static class VH extends RecyclerView.ViewHolder {
         TextView tvAvatar, tvName, tvPhone, tvRisk, tvBalance, tvHint;
+        View btnEdit, btnDelete;
         VH(@NonNull View v) {
             super(v);
             tvAvatar = v.findViewById(R.id.tvCustAvatar);
@@ -109,6 +114,8 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.VH> {
             tvRisk = v.findViewById(R.id.tvCustRiskPill);
             tvBalance = v.findViewById(R.id.tvCustBalance);
             tvHint = v.findViewById(R.id.tvCustBalanceHint);
+            btnEdit = v.findViewById(R.id.btnCustEdit);
+            btnDelete = v.findViewById(R.id.btnCustDelete);
         }
     }
 }

@@ -54,10 +54,23 @@ public class CustomersFragment extends Fragment {
 
         RecyclerView rv = v.findViewById(R.id.rvCustomers);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new CustomerAdapter(repo.getSession().getCurrency(), customer -> {
-            Intent i = new Intent(requireContext(), CustomerLedgerActivity.class);
-            i.putExtra("customer_id", customer.id);
-            startActivity(i);
+        adapter = new CustomerAdapter(repo.getSession().getCurrency(), new CustomerAdapter.OnCustomerActionListener() {
+            @Override
+            public void onClick(Customer customer) {
+                Intent i = new Intent(requireContext(), CustomerLedgerActivity.class);
+                i.putExtra("customer_id", customer.id);
+                startActivity(i);
+            }
+
+            @Override
+            public void onEdit(Customer customer) {
+                showCustomerDialog(customer);
+            }
+
+            @Override
+            public void onDelete(Customer customer) {
+                confirmDeleteCustomer(customer);
+            }
         });
         rv.setAdapter(adapter);
 
@@ -79,7 +92,7 @@ public class CustomersFragment extends Fragment {
             }
         });
 
-        v.findViewById(R.id.fabAddCustomer).setOnClickListener(x -> showAddCustomerDialog());
+        v.findViewById(R.id.fabAddCustomer).setOnClickListener(x -> showCustomerDialog(null));
 
         repo.getCustomers().observe(getViewLifecycleOwner(), list -> {
             allCustomers = list != null ? list : new ArrayList<>();
@@ -112,39 +125,58 @@ public class CustomersFragment extends Fragment {
         }
     }
 
-    private void showAddCustomerDialog() {
+    private void showCustomerDialog(@Nullable Customer existing) {
+        boolean isEdit = (existing != null);
         LinearLayout layout = new LinearLayout(requireContext());
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(48, 24, 48, 8);
 
         EditText etName = new EditText(requireContext());
         etName.setHint("Customer Name *");
+        if (isEdit) etName.setText(existing.name);
         layout.addView(etName);
 
         EditText etPhone = new EditText(requireContext());
         etPhone.setHint("Phone Number (for WhatsApp reminders)");
         etPhone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        if (isEdit) etPhone.setText(existing.phone);
         layout.addView(etPhone);
 
         EditText etAddr = new EditText(requireContext());
         etAddr.setHint("Address / Area (optional)");
+        if (isEdit) etAddr.setText(existing.address);
         layout.addView(etAddr);
 
         new MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Add New Customer")
+            .setTitle(isEdit ? "Edit Customer" : "Add New Customer")
             .setView(layout)
-            .setPositiveButton("Save", (d, w) -> {
+            .setPositiveButton(isEdit ? "Update" : "Save", (d, w) -> {
                 String name = etName.getText().toString().trim();
                 if (name.isEmpty()) {
                     Toast.makeText(requireContext(), "Customer name is required", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                Customer c = new Customer();
+                Customer c = isEdit ? existing : new Customer();
                 c.name = name;
                 c.phone = etPhone.getText().toString().trim();
                 c.address = etAddr.getText().toString().trim();
+                c.syncStatus = "PENDING";
                 repo.saveCustomer(c);
-                Toast.makeText(requireContext(), name + " added to Khata!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(),
+                    isEdit ? name + " updated!" : name + " added to Khata!",
+                    Toast.LENGTH_SHORT).show();
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
+    }
+
+    private void confirmDeleteCustomer(Customer customer) {
+        new MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Delete Customer?")
+            .setMessage("Remove \"" + customer.name + "\" and all their ledger transactions?")
+            .setPositiveButton("Delete", (d, w) -> {
+                repo.deleteCustomer(customer.id);
+                Toast.makeText(requireContext(), customer.name + " deleted", Toast.LENGTH_SHORT).show();
             })
             .setNegativeButton("Cancel", null)
             .show();
