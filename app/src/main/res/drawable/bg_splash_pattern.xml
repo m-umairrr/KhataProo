@@ -6,7 +6,7 @@
     android:viewportWidth="360"
     android:viewportHeight="780">
 
-    <!-- Deep Emerald-to-Forest Gradient -->
+    <!-- Deep Obsidian-Pine to Vibrant Jade Background -->
     <path android:pathData="M0,0h360v780h-360z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -15,63 +15,85 @@
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FF043A2C" android:offset="0" />
-                <item android:color="#FF064E3B" android:offset="0.4" />
-                <item android:color="#FF0D7A5F" android:offset="0.82" />
-                <item android:color="#FF0F9D78" android:offset="1" />
+                <item android:color="#FF03231B" android:offset="0" />
+                <item android:color="#FF05382C" android:offset="0.38" />
+                <item android:color="#FF0B5D4A" android:offset="0.78" />
+                <item android:color="#FF0E7C61" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Soft Radial Center Glow Behind Emblem -->
-    <path android:pathData="M180,310m-210,0a210,210 0,1 1,420 0a210,210 0,1 1,-420 0">
+    <!-- Soft Emerald Center Halo -->
+    <path android:pathData="M180,295m-225,0a225,225 0,1 1,450 0a225,225 0,1 1,-450 0">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:centerX="180"
-                android:centerY="310"
-                android:gradientRadius="210"
+                android:centerY="295"
+                android:gradientRadius="225"
                 android:type="radial">
-                <item android:color="#3334D399" android:offset="0" />
+                <item android:color="#3834D399" android:offset="0" />
                 <item android:color="#0034D399" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Subtle Decorative Concentric Ledger Rings -->
+    <!-- Warm Subtle Gold Corner Glow -->
+    <path android:pathData="M340,60m-140,0a140,140 0,1 1,280 0a140,140 0,1 1,-280 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="340"
+                android:centerY="60"
+                android:gradientRadius="140"
+                android:type="radial">
+                <item android:color="#1EFBBF24" android:offset="0" />
+                <item android:color="#00FBBF24" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Concentric Orbital Rings -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M180,310m-118,0a118,118 0,1 1,236 0a118,118 0,1 1,-236 0"
+        android:pathData="M180,295m-108,0a108,108 0,1 1,216 0a108,108 0,1 1,-216 0"
         android:strokeWidth="1"
-        android:strokeColor="#1FFFFFFF" />
+        android:strokeColor="#22FFFFFF" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M180,310m-168,0a168,168 0,1 1,336 0a168,168 0,1 1,-336 0"
-        android:strokeWidth="1"
-        android:strokeColor="#12FFFFFF" />
-
-    <!-- Flowing Bottom Translucent Wave -->
-    <path
-        android:fillColor="#0F000000"
-        android:pathData="M0,650 C90,610 180,685 270,645 C315,625 340,635 360,642 L360,780 L0,780 Z" />
-
-    <!-- Subtle Top-Right Decorative Arc -->
-    <path
-        android:fillColor="#0DFFFFFF"
-        android:pathData="M240,0 C240,86 290,145 360,160 L360,0 Z" />
-
-    <!-- Subtle Ledger Grid Lines (Top Left) -->
+        android:pathData="M180,295m-158,0a158,158 0,1 1,316 0a158,158 0,1 1,-316 0"
+        android:strokeWidth="0.9"
+        android:strokeColor="#14FFFFFF" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M24,96 L94,96 M24,110 L76,110 M24,124 L62,124"
-        android:strokeWidth="1.5"
-        android:strokeColor="#14FFFFFF"
+        android:pathData="M180,295m-210,0a210,210 0,1 1,420 0a210,210 0,1 1,-420 0"
+        android:strokeWidth="0.8"
+        android:strokeColor="#0DFFFFFF" />
+
+    <!-- Subtle Golden Orbit Highlight Arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M242,205 A108,108 0 0,1 286,282"
+        android:strokeWidth="1.6"
+        android:strokeColor="#55FBBF24"
         android:strokeLineCap="round" />
 
-    <!-- Golden Accent Dot -->
+    <!-- Delicate Ledger Lines Motif (Top Left) -->
     <path
-        android:fillColor="#66FCD34D"
-        android:pathData="M292,226m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+        android:fillColor="#00000000"
+        android:pathData="M26,88 L88,88 M26,102 L72,102 M26,116 L54,116"
+        android:strokeWidth="1.4"
+        android:strokeColor="#18FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Flowing Layered Bottom Wave -->
     <path
-        android:fillColor="#44FFFFFF"
-        android:pathData="M68,408m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+        android:fillColor="#14000000"
+        android:pathData="M0,645 C86,605 174,678 264,638 C312,618 338,628 360,636 L360,780 L0,780 Z" />
+    <path
+        android:fillColor="#1A000000"
+        android:pathData="M0,695 C104,668 206,725 360,680 L360,780 L0,780 Z" />
+
+    <!-- Subtle Floating Spark Nodes -->
+    <path android:fillColor="#80FCD34D" android:pathData="M286,214m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+    <path android:fillColor="#4DFFFFFF" android:pathData="M72,386m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+    <path android:fillColor="#33FBBF24" android:pathData="M56,220m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
 </vector>

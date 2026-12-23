@@ -26,7 +26,10 @@ public class FirebaseSyncManager {
     public static void syncPendingChanges(Context context, SyncCallback callback) {
         SessionManager session = new SessionManager(context);
         KhataDatabaseHelper db = KhataDatabaseHelper.getInstance(context);
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = null;
+        try {
+            user = FirebaseAuth.getInstance().getCurrentUser();
+        } catch (Exception ignored) {}
 
         List<Customer> customers = db.getPendingCustomers();
         List<Product> products = db.getPendingProducts();

@@ -240,6 +240,7 @@ public class ChatbotActivity extends BaseActivity implements ChatAdapter.OnChatA
             startActivity(new Intent(this, ExpensesActivity.class));
         } else if (ActionCard.TYPE_OPEN_INVENTORY.equals(card.type)) {
             Intent i = new Intent(this, MainActivity.class);
+            i.putExtra("open_tab", R.id.nav_inventory);
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(i);
         } else if (ActionCard.TYPE_DISAMBIGUATE.equals(card.type) && card.suggestedQuery != null) {

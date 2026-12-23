@@ -44,13 +44,36 @@ public class SettingsBackupActivity extends BaseActivity {
         SwitchMaterial switchBio = findViewById(R.id.switchBiometric);
         switchBio.setChecked(session.isBiometricEnabled());
         switchBio.setOnCheckedChangeListener((btn, checked) -> {
-            if (checked && !SecurityHelper.isBiometricAvailable(this)) {
-                btn.setChecked(false);
-                Toast.makeText(this, "No biometric/device lock set up on this device", Toast.LENGTH_SHORT).show();
+            if (!checked) {
+                session.setBiometricEnabled(false);
+                Toast.makeText(this, "Fingerprint / Quick-Lock disabled", Toast.LENGTH_SHORT).show();
                 return;
             }
-            session.setBiometricEnabled(checked);
-            Toast.makeText(this, checked ? "Quick-Lock enabled" : "Quick-Lock disabled", Toast.LENGTH_SHORT).show();
+            if (!SecurityHelper.isBiometricAvailable(this)) {
+                btn.setChecked(false);
+                Toast.makeText(this, SecurityHelper.getUnavailableReason(this), Toast.LENGTH_LONG).show();
+                return;
+            }
+            // Confirm fingerprint / device lock immediately when turning Quick-Lock ON
+            SecurityHelper.promptBiometric(this,
+                "Enable KhataPro Quick-Lock",
+                "Verify your fingerprint or screen lock to enable",
+                new SecurityHelper.AuthCallback() {
+                    @Override
+                    public void onSuccess() {
+                        session.setBiometricEnabled(true);
+                        Toast.makeText(SettingsBackupActivity.this,
+                            "Fingerprint Quick-Lock enabled!", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onFailed(String reason) {
+                        session.setBiometricEnabled(false);
+                        switchBio.setChecked(false);
+                        Toast.makeText(SettingsBackupActivity.this,
+                            "Quick-Lock not enabled: " + reason, Toast.LENGTH_SHORT).show();
+                    }
+                });
         });
 
         MaterialButtonToggleGroup langToggle = findViewById(R.id.setLangToggle);
@@ -79,6 +102,7 @@ public class SettingsBackupActivity extends BaseActivity {
         findViewById(R.id.btnSetExportLocal).setOnClickListener(v -> exportLocalJson());
         findViewById(R.id.btnEditBusinessProfile).setOnClickListener(v ->
             startActivity(new Intent(this, BusinessSetupActivity.class)));
+        findViewById(R.id.btnSetLinkPassword).setOnClickListener(v -> showLinkPasswordDialog());
         findViewById(R.id.btnSetLogout).setOnClickListener(v -> confirmLogout());
     }
 
@@ -87,7 +111,91 @@ public class SettingsBackupActivity extends BaseActivity {
         tvSyncDetail.setText("Last sync: " + FormatUtil.relativeTime(session.getLastSyncAt())
             + "  •  " + pending + " queued items");
         String mode = session.isDemoMode() ? "Offline Demo" : "Firebase Cloud";
-        tvAccountInfo.setText(session.getUserEmail() + "  •  " + mode);
+        String providers = "";
+        try {
+            com.google.firebase.auth.FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user != null && !session.isDemoMode()) {
+                StringBuilder pb = new StringBuilder();
+                for (com.google.firebase.auth.UserInfo info : user.getProviderData()) {
+                    String pid = info.getProviderId();
+                    if (!"firebase".equals(pid)) {
+                        if (pb.length() > 0) pb.append(", ");
+                        pb.append(pid);
+                    }
+                }
+                if (pb.length() > 0) providers = "\nProviders: " + pb;
+            }
+        } catch (Exception ignored) {}
+        tvAccountInfo.setText(session.getUserEmail() + "  •  " + mode + providers);
+    }
+
+    private void showLinkPasswordDialog() {
+        com.google.firebase.auth.FirebaseUser user = null;
+        try {
+            user = FirebaseAuth.getInstance().getCurrentUser();
+        } catch (Exception ignored) {}
+
+        if (user == null || session.isDemoMode()) {
+            Toast.makeText(this, "Sign in with Google/Firebase first to link a password.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String email = user.getEmail();
+        if (email == null || email.trim().isEmpty()) {
+            Toast.makeText(this, "No email attached to this account.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        android.widget.EditText etNewPass = new android.widget.EditText(this);
+        etNewPass.setHint("New password (6+ characters)");
+        etNewPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(48, 24, 48, 8);
+        box.addView(etNewPass);
+
+        final com.google.firebase.auth.FirebaseUser currentUser = user;
+        new MaterialAlertDialogBuilder(this)
+            .setTitle("Link Password to " + email)
+            .setMessage("This attaches Email/Password login to your current Firebase account so you can sign in with either Google or Email + Password.")
+            .setView(box)
+            .setPositiveButton("Save Password", (d, w) -> {
+                String pass = etNewPass.getText().toString().trim();
+                if (pass.length() < 6) {
+                    Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                boolean alreadyHasPassword = false;
+                for (com.google.firebase.auth.UserInfo info : currentUser.getProviderData()) {
+                    if ("password".equals(info.getProviderId())) {
+                        alreadyHasPassword = true;
+                        break;
+                    }
+                }
+                if (alreadyHasPassword) {
+                    currentUser.updatePassword(pass)
+                        .addOnSuccessListener(u -> {
+                            Toast.makeText(this, "Password updated! Email + Password login is ready.", Toast.LENGTH_LONG).show();
+                            refreshStatusText();
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(this, "Update failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                } else {
+                    com.google.firebase.auth.AuthCredential cred =
+                        com.google.firebase.auth.EmailAuthProvider.getCredential(email, pass);
+                    currentUser.linkWithCredential(cred)
+                        .addOnSuccessListener(res -> {
+                            Toast.makeText(this, "Password linked! You can now log in with Email & Password too.", Toast.LENGTH_LONG).show();
+                            refreshStatusText();
+                        })
+                        .addOnFailureListener(e -> {
+                            String code = (e instanceof com.google.firebase.auth.FirebaseAuthException)
+                                ? ((com.google.firebase.auth.FirebaseAuthException) e).getErrorCode() + ": "
+                                : "";
+                            Toast.makeText(this, "Link failed — " + code + e.getMessage(), Toast.LENGTH_LONG).show();
+                        });
+                }
+            })
+            .setNegativeButton("Cancel", null)
+            .show();
     }
 
     private void syncNow() {

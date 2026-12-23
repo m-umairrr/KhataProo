@@ -101,6 +101,7 @@ public class LoginActivity extends BaseActivity {
 
         findViewById(R.id.btnLogin).setOnClickListener(v -> loginWithEmail());
         findViewById(R.id.btnRegister).setOnClickListener(v -> registerWithEmail());
+        findViewById(R.id.tvForgotPassword).setOnClickListener(v -> sendPasswordReset());
         btnSendOtp.setOnClickListener(v -> handlePhoneOtp());
         findViewById(R.id.btnGoogleSignIn).setOnClickListener(v -> startGoogleSignIn());
         findViewById(R.id.btnOfflineDemo).setOnClickListener(v -> startOfflineDemoMode());
@@ -139,10 +140,40 @@ public class LoginActivity extends BaseActivity {
         mAuth.signInWithEmailAndPassword(email, pass)
             .addOnSuccessListener(authResult -> verifyAndRedirect(authResult.getUser()))
             .addOnFailureListener(e -> {
+                String code = (e instanceof com.google.firebase.auth.FirebaseAuthException)
+                    ? ((com.google.firebase.auth.FirebaseAuthException) e).getErrorCode()
+                    : "UNKNOWN";
                 if (isInvalidApiKeyError(e)) {
                     showFirebaseSetupDialog();
+                } else if (e instanceof com.google.firebase.FirebaseTooManyRequestsException) {
+                    new MaterialAlertDialogBuilder(this)
+                        .setTitle("Too Many Login Attempts")
+                        .setMessage("Firebase temporarily paused Email/Password requests from this device to protect your account.\n\n"
+                            + "• Wait ~30–60 minutes before retrying Email/Password.\n"
+                            + "• Or tap 'Use Google Sign-In' right now to enter KhataPro immediately.")
+                        .setPositiveButton("Use Google Sign-In", (d, w) -> startGoogleSignIn())
+                        .setNegativeButton("OK", null)
+                        .show();
+                } else if ("ERROR_OPERATION_NOT_ALLOWED".equals(code)) {
+                    new MaterialAlertDialogBuilder(this)
+                        .setTitle("Email/Password Provider Disabled")
+                        .setMessage("Firebase reported: " + code + "\n\n"
+                            + "Please open Firebase Console (khatapro-fb870) → Authentication → Sign-in method → Email/Password, enable it, and click Save.")
+                        .setPositiveButton("Use Google Sign-In", (d, w) -> startGoogleSignIn())
+                        .setNegativeButton("Close", null)
+                        .show();
+                } else if (isExpiredOrInvalidCredentialError(e)) {
+                    new MaterialAlertDialogBuilder(this)
+                        .setTitle("Email/Password Login Rejected")
+                        .setMessage("Firebase error code: " + code + "\n"
+                            + e.getMessage() + "\n\n"
+                            + "Tip: Sign in with Google, then open Settings → Account → 'Set / Link Password for Email Login' to attach a password to your account, or tap Reset Password.")
+                        .setPositiveButton("Use Google Sign-In", (d, w) -> startGoogleSignIn())
+                        .setNeutralButton("Reset Password", (d, w) -> sendPasswordResetFor(email))
+                        .setNegativeButton("Close", null)
+                        .show();
                 } else {
-                    Toast.makeText(this, "Login failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Login failed (" + code + "): " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
     }
@@ -171,10 +202,42 @@ public class LoginActivity extends BaseActivity {
             .addOnFailureListener(e -> {
                 if (isInvalidApiKeyError(e)) {
                     showFirebaseSetupDialog();
+                } else if (e instanceof com.google.firebase.auth.FirebaseAuthUserCollisionException) {
+                    Toast.makeText(this, "Account already exists. Tap 'Continue with Google' or 'Forgot Password'.", Toast.LENGTH_LONG).show();
                 } else {
                     Toast.makeText(this, "Signup failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
+    }
+
+    private void sendPasswordReset() {
+        String email = String.valueOf(etEmail.getText()).trim().toLowerCase(Locale.ROOT);
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, "Enter your email address first, then tap Forgot Password.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        sendPasswordResetFor(email);
+    }
+
+    private void sendPasswordResetFor(String email) {
+        if (!firebaseConfigured || mAuth == null) {
+            Toast.makeText(this, "Password reset requires live Firebase Auth.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        mAuth.sendPasswordResetEmail(email)
+            .addOnSuccessListener(unused ->
+                Toast.makeText(this, "Password reset email sent to " + email + "!", Toast.LENGTH_LONG).show())
+            .addOnFailureListener(e ->
+                Toast.makeText(this, "Could not send reset email: " + e.getMessage(), Toast.LENGTH_LONG).show());
+    }
+
+    private boolean isExpiredOrInvalidCredentialError(Exception e) {
+        if (e == null) return false;
+        if (e instanceof com.google.firebase.auth.FirebaseAuthInvalidCredentialsException) return true;
+        String msg = e.getMessage() != null ? e.getMessage().toLowerCase(Locale.ROOT) : "";
+        return msg.contains("malformed or has expired")
+            || msg.contains("incorrect, malformed")
+            || msg.contains("invalid_login_credentials");
     }
 
     private void completeLocalAuth(String email, String message) {

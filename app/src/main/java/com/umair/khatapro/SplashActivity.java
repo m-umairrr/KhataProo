@@ -11,6 +11,7 @@ import android.view.animation.AnimationSet;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.ScaleAnimation;
 import android.view.animation.TranslateAnimation;
+import android.widget.TextView;
 import android.widget.Toast;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -22,35 +23,59 @@ import com.umair.khatapro.util.SecurityHelper;
 public class SplashActivity extends BaseActivity {
 
     private SessionManager session;
+    private TextView tvStatus;
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private final Runnable statusStep1 = () -> {
+        if (tvStatus != null && !isFinishing() && !isDestroyed()) {
+            tvStatus.setText("Preparing offline AI engine…");
+        }
+    };
+    private final Runnable statusStep2 = () -> {
+        if (tvStatus != null && !isFinishing() && !isDestroyed()) {
+            tvStatus.setText("Opening KhataPro…");
+        }
+    };
+    private final Runnable sessionRunnable = this::checkUserSession;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
-        // Properly respect status bar & navigation bar insets on Android 15 edge-to-edge
         InsetsHelper.applySystemBarPadding(findViewById(R.id.splashContent), true, true);
+        tvStatus = findViewById(R.id.tvSplashStatus);
 
         session = new SessionManager(this);
         KhataRepository.getInstance(this);
 
         playEntranceAnimations();
 
-        new Handler(Looper.getMainLooper()).postDelayed(this::checkUserSession, 1700);
+        splashHandler.postDelayed(statusStep1, 650);
+        splashHandler.postDelayed(statusStep2, 1300);
+        splashHandler.postDelayed(sessionRunnable, 1750);
+    }
+
+    @Override
+    protected void onDestroy() {
+        splashHandler.removeCallbacks(statusStep1);
+        splashHandler.removeCallbacks(statusStep2);
+        splashHandler.removeCallbacks(sessionRunnable);
+        super.onDestroy();
     }
 
     private void playEntranceAnimations() {
         View logo = findViewById(R.id.logoContainer);
-        View ring = findViewById(R.id.outerPulseRing);
+        View outerRing = findViewById(R.id.outerPulseRing);
+        View innerRing = findViewById(R.id.innerPulseRing);
         View brandGroup = findViewById(R.id.brandTextGroup);
         View chips = findViewById(R.id.featureChipsRow);
 
         if (logo != null) {
             AnimationSet anim = new AnimationSet(true);
-            anim.setInterpolator(new DecelerateInterpolator());
-            ScaleAnimation scale = new ScaleAnimation(0.7f, 1f, 0.7f, 1f,
+            anim.setInterpolator(new DecelerateInterpolator(1.6f));
+            ScaleAnimation scale = new ScaleAnimation(0.68f, 1f, 0.68f, 1f,
                 ScaleAnimation.RELATIVE_TO_SELF, 0.5f, ScaleAnimation.RELATIVE_TO_SELF, 0.5f);
-            scale.setDuration(650);
+            scale.setDuration(680);
             AlphaAnimation fade = new AlphaAnimation(0f, 1f);
             fade.setDuration(550);
             anim.addAnimation(scale);
@@ -58,23 +83,32 @@ public class SplashActivity extends BaseActivity {
             logo.startAnimation(anim);
         }
 
-        if (ring != null) {
-            ScaleAnimation pulse = new ScaleAnimation(0.92f, 1.08f, 0.92f, 1.08f,
+        if (outerRing != null) {
+            ScaleAnimation pulse = new ScaleAnimation(0.92f, 1.10f, 0.92f, 1.10f,
                 ScaleAnimation.RELATIVE_TO_SELF, 0.5f, ScaleAnimation.RELATIVE_TO_SELF, 0.5f);
-            pulse.setDuration(1100);
+            pulse.setDuration(1250);
             pulse.setRepeatMode(Animation.REVERSE);
             pulse.setRepeatCount(Animation.INFINITE);
-            ring.startAnimation(pulse);
+            outerRing.startAnimation(pulse);
+        }
+
+        if (innerRing != null) {
+            ScaleAnimation innerPulse = new ScaleAnimation(1.04f, 0.94f, 1.04f, 0.94f,
+                ScaleAnimation.RELATIVE_TO_SELF, 0.5f, ScaleAnimation.RELATIVE_TO_SELF, 0.5f);
+            innerPulse.setDuration(1050);
+            innerPulse.setRepeatMode(Animation.REVERSE);
+            innerPulse.setRepeatCount(Animation.INFINITE);
+            innerRing.startAnimation(innerPulse);
         }
 
         if (brandGroup != null) {
             AnimationSet textAnim = new AnimationSet(true);
             textAnim.setInterpolator(new DecelerateInterpolator());
-            textAnim.setStartOffset(200);
-            TranslateAnimation up = new TranslateAnimation(0, 0, 36, 0);
-            up.setDuration(600);
+            textAnim.setStartOffset(180);
+            TranslateAnimation up = new TranslateAnimation(0, 0, 32, 0);
+            up.setDuration(580);
             AlphaAnimation fade = new AlphaAnimation(0f, 1f);
-            fade.setDuration(600);
+            fade.setDuration(580);
             textAnim.addAnimation(up);
             textAnim.addAnimation(fade);
             brandGroup.startAnimation(textAnim);
@@ -82,13 +116,14 @@ public class SplashActivity extends BaseActivity {
 
         if (chips != null) {
             AlphaAnimation chipFade = new AlphaAnimation(0f, 1f);
-            chipFade.setStartOffset(450);
-            chipFade.setDuration(600);
+            chipFade.setStartOffset(420);
+            chipFade.setDuration(550);
             chips.startAnimation(chipFade);
         }
     }
 
     private void checkUserSession() {
+        if (isFinishing() || isDestroyed()) return;
         FirebaseUser currentUser = null;
         try {
             currentUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -103,10 +138,9 @@ public class SplashActivity extends BaseActivity {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
         } else {
-            final FirebaseUser user = currentUser;
             session.setRole("owner");
-            session.setUserUid(user.getUid());
-            if (user.getEmail() != null) session.setUserEmail(user.getEmail());
+            session.setUserUid(currentUser.getUid());
+            if (currentUser.getEmail() != null) session.setUserEmail(currentUser.getEmail());
             maybePromptBiometricAndGo();
         }
     }
@@ -135,6 +169,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void redirect() {
+        if (isFinishing() || isDestroyed()) return;
         if (!session.isSetupDone()) {
             startActivity(new Intent(this, BusinessSetupActivity.class));
         } else {
