@@ -117,7 +117,11 @@ public class SessionManager {
     }
 
     public double getOpeningCash() {
-        return Double.parseDouble(prefs.getString(KEY_OPENING_CASH, "25000"));
+        try {
+            return Double.parseDouble(prefs.getString(KEY_OPENING_CASH, "25000"));
+        } catch (NumberFormatException e) {
+            return 25000.0;
+        }
     }
 
     public void setOpeningCash(double cash) {

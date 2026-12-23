@@ -6,11 +6,13 @@ import android.widget.Toast;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageMetadata;
 import com.google.firebase.storage.StorageReference;
 import com.umair.khatapro.data.local.SessionManager;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.UUID;
 
 public class StorageHelper {
@@ -58,7 +60,7 @@ public class StorageHelper {
             return;
         }
 
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = safeCurrentUser();
         SessionManager session = new SessionManager(context);
         if (user == null || session.isDemoMode()) {
             // Graceful offline-first behavior: persist local URI immediately
@@ -95,9 +97,11 @@ public class StorageHelper {
                 String downloadUrl = uri.toString();
                 if ("shop_logos".equals(folderName)) {
                     session.setShopLogoUrl(downloadUrl);
-                    FirebaseFirestore.getInstance().collection("users")
-                        .document(uid)
-                        .update("shopLogoUrl", downloadUrl);
+                    try {
+                        FirebaseFirestore.getInstance().collection("users")
+                            .document(uid)
+                            .set(Collections.singletonMap("shopLogoUrl", downloadUrl), SetOptions.merge());
+                    } catch (Exception ignored) {}
                 }
                 if (callback != null) callback.onSuccess(downloadUrl, true);
             }).addOnFailureListener(e -> {
@@ -109,7 +113,7 @@ public class StorageHelper {
     }
 
     public static void uploadPdfFile(Context context, Uri pdfUri, String fileName, OnStorageCallback callback) {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = safeCurrentUser();
         SessionManager session = new SessionManager(context);
         if (user == null || session.isDemoMode()) {
             if (callback != null) callback.onSuccess(pdfUri.toString(), false);
@@ -146,7 +150,7 @@ public class StorageHelper {
     }
 
     public static void uploadJsonBackup(Context context, String jsonPayload, OnStorageCallback callback) {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = safeCurrentUser();
         SessionManager session = new SessionManager(context);
         if (user == null || session.isDemoMode()) {
             if (callback != null) {
@@ -189,7 +193,7 @@ public class StorageHelper {
     }
 
     public static void downloadLatestJsonBackup(Context context, OnDownloadCallback callback) {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        FirebaseUser user = safeCurrentUser();
         SessionManager session = new SessionManager(context);
         if (user == null || session.isDemoMode()) {
             if (callback != null) {
@@ -214,5 +218,13 @@ public class StorageHelper {
             .addOnFailureListener(e -> {
                 if (callback != null) callback.onError(e.getMessage());
             });
+    }
+
+    private static FirebaseUser safeCurrentUser() {
+        try {
+            return FirebaseAuth.getInstance().getCurrentUser();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

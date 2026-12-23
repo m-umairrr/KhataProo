@@ -13,6 +13,8 @@ import com.umair.khatapro.util.InsetsHelper;
 public class MainActivity extends BaseActivity {
 
     private BottomNavigationView bottomNav;
+    private boolean lockedOnBackground = false;
+    private boolean biometricPromptShowing = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +42,17 @@ public class MainActivity extends BaseActivity {
         });
 
         if (savedInstanceState == null) {
-            bottomNav.setSelectedItemId(R.id.nav_home);
+            int openTab = getIntent().getIntExtra("open_tab", R.id.nav_home);
+            bottomNav.setSelectedItemId(openTab);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()
+            && KhataRepository.getInstance(this).getSession().isBiometricEnabled()) {
+            lockedOnBackground = true;
         }
     }
 
@@ -48,6 +60,28 @@ public class MainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         KhataRepository.getInstance(this).refreshAll();
+
+        if (lockedOnBackground && !biometricPromptShowing
+            && KhataRepository.getInstance(this).getSession().isBiometricEnabled()
+            && com.umair.khatapro.util.SecurityHelper.isBiometricAvailable(this)) {
+            biometricPromptShowing = true;
+            com.umair.khatapro.util.SecurityHelper.promptBiometric(this,
+                "Unlock KhataPro",
+                "Verify your fingerprint or screen lock to continue",
+                new com.umair.khatapro.util.SecurityHelper.AuthCallback() {
+                    @Override
+                    public void onSuccess() {
+                        lockedOnBackground = false;
+                        biometricPromptShowing = false;
+                    }
+
+                    @Override
+                    public void onFailed(String reason) {
+                        biometricPromptShowing = false;
+                        finish();
+                    }
+                });
+        }
     }
 
     public void switchTab(int menuItemId) {

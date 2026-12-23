@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -15,7 +14,6 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import com.bumptech.glide.Glide;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.umair.khatapro.AddEditProductActivity;
 import com.umair.khatapro.AddTransactionActivity;
 import com.umair.khatapro.CustomerLedgerActivity;
@@ -31,7 +29,6 @@ import com.umair.khatapro.data.model.TransactionEntry;
 import com.umair.khatapro.data.remote.FirebaseSyncManager;
 import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.view.RevenueChartView;
-import com.umair.khatapro.util.BusinessAssistantEngine;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
 import java.util.List;
@@ -237,40 +234,6 @@ public class DashboardFragment extends Fragment {
             if (!isAdded()) return;
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             repo.refreshAll();
-        });
-    }
-
-    private void openAssistantDialog() {
-        LinearLayout box = new LinearLayout(requireContext());
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 12);
-
-        EditText etQuery = new EditText(requireContext());
-        etQuery.setHint("e.g. Who owes me the most?");
-        box.addView(etQuery);
-
-        TextView tvAnswer = new TextView(requireContext());
-        tvAnswer.setPadding(0, 28, 0, 8);
-        tvAnswer.setTextSize(13.5f);
-        tvAnswer.setLineSpacing(6f, 1f);
-        tvAnswer.setText(BusinessAssistantEngine.answer("", repo.getDb(), session.getCurrency()));
-        box.addView(tvAnswer);
-
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-            .setTitle("KhataPro Smart Assistant")
-            .setView(box)
-            .setPositiveButton("Ask", null)
-            .setNeutralButton("Today's Profit", null)
-            .setNegativeButton("Close", null)
-            .show();
-
-        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String ans = BusinessAssistantEngine.answer(etQuery.getText().toString(), repo.getDb(), session.getCurrency());
-            tvAnswer.setText(ans);
-        });
-        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
-            etQuery.setText("How much did I earn today?");
-            tvAnswer.setText(BusinessAssistantEngine.answer("How much did I earn today?", repo.getDb(), session.getCurrency()));
         });
     }
 }

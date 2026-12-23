@@ -22,6 +22,8 @@ import com.umair.khatapro.util.SecurityHelper;
 public class SplashActivity extends BaseActivity {
 
     private SessionManager session;
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private final Runnable sessionRunnable = this::checkUserSession;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,7 +38,13 @@ public class SplashActivity extends BaseActivity {
 
         playEntranceAnimations();
 
-        new Handler(Looper.getMainLooper()).postDelayed(this::checkUserSession, 1700);
+        splashHandler.postDelayed(sessionRunnable, 1700);
+    }
+
+    @Override
+    protected void onDestroy() {
+        splashHandler.removeCallbacks(sessionRunnable);
+        super.onDestroy();
     }
 
     private void playEntranceAnimations() {
@@ -89,6 +97,7 @@ public class SplashActivity extends BaseActivity {
     }
 
     private void checkUserSession() {
+        if (isFinishing() || isDestroyed()) return;
         FirebaseUser currentUser = null;
         try {
             currentUser = FirebaseAuth.getInstance().getCurrentUser();
