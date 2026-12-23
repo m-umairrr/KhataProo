@@ -100,5 +100,11 @@
             android:name=".SettingsBackupActivity"
             android:exported="false" />
 
+        <!-- Offline AI Ledger Chatbot (Zero API Keys) -->
+        <activity
+            android:name=".chatbot.ui.ChatbotActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 </manifest>

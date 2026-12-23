@@ -54,4 +54,7 @@ dependencies {
     // Glide for Image Loading
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("com.google.firebase:firebase-analytics")
+
+    // Unit Testing (already cached locally)
+    testImplementation("junit:junit:4.13.2")
 }

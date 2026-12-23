@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "1058521661076",
+    "project_id": "khatapro-fb870",
+    "storage_bucket": "khatapro-fb870.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1058521661076:android:20fd32f80896a9b773fe81",
+        "android_client_info": {
+          "package_name": "com.example.khatapro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1058521661076-v20acsonn3mts06dtq94vubgcpq1u9nc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA02hcCax5LhNxiPXKPMzSOmIdFxdYp6IQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1058521661076-v20acsonn3mts06dtq94vubgcpq1u9nc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1058521661076:android:f636c4613056011073fe81",
+        "android_client_info": {
+          "package_name": "com.umair.khatapro"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1058521661076-6g9rnhpl6rb3u1s499kqunec558evea4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.umair.khatapro",
+            "certificate_hash": "14d5344b1ea814cad24cb08683d63c7cbff0f62f"
+          }
+        },
+        {
+          "client_id": "1058521661076-v20acsonn3mts06dtq94vubgcpq1u9nc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA02hcCax5LhNxiPXKPMzSOmIdFxdYp6IQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1058521661076-v20acsonn3mts06dtq94vubgcpq1u9nc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

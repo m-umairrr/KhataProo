@@ -115,7 +115,8 @@ public class DashboardFragment extends Fragment {
         v.findViewById(R.id.qaBackup).setOnClickListener(x ->
             startActivity(new Intent(requireContext(), SettingsBackupActivity.class)));
 
-        v.findViewById(R.id.cardSmartAssistant).setOnClickListener(x -> openAssistantDialog());
+        v.findViewById(R.id.cardSmartAssistant).setOnClickListener(x ->
+            startActivity(new Intent(requireContext(), com.umair.khatapro.chatbot.ui.ChatbotActivity.class)));
         v.findViewById(R.id.cardLowStockAlert).setOnClickListener(x -> {
             if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).switchTab(R.id.nav_inventory);
         });
