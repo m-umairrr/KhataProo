@@ -79,13 +79,11 @@ public class SettingsBackupActivity extends BaseActivity {
         MaterialButtonToggleGroup langToggle = findViewById(R.id.setLangToggle);
         String curLang = session.getLanguage();
         if ("ur".equals(curLang)) langToggle.check(R.id.btnSetLangUr);
-        else if ("roman".equals(curLang)) langToggle.check(R.id.btnSetLangRoman);
         else langToggle.check(R.id.btnSetLangEn);
 
         langToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
-            String newLang = checkedId == R.id.btnSetLangUr ? "ur"
-                : (checkedId == R.id.btnSetLangRoman ? "roman" : "en");
+            String newLang = (checkedId == R.id.btnSetLangUr) ? "ur" : "en";
             if (!newLang.equals(session.getLanguage())) {
                 session.setLanguage(newLang);
                 Toast.makeText(this, "Language updated!", Toast.LENGTH_SHORT).show();

@@ -85,7 +85,6 @@ public class BusinessSetupActivity extends BaseActivity {
 
         String lang = session.getLanguage();
         if ("ur".equals(lang)) langToggleGroup.check(R.id.btnLangUr);
-        else if ("roman".equals(lang)) langToggleGroup.check(R.id.btnLangRoman);
         else langToggleGroup.check(R.id.btnLangEn);
 
         if (!session.getShopLogoUrl().isEmpty()) {
@@ -117,7 +116,6 @@ public class BusinessSetupActivity extends BaseActivity {
 
         int checked = langToggleGroup.getCheckedButtonId();
         if (checked == R.id.btnLangUr) session.setLanguage("ur");
-        else if (checked == R.id.btnLangRoman) session.setLanguage("roman");
         else session.setLanguage("en");
 
         session.setSetupDone(true);

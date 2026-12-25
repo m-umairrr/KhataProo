@@ -195,8 +195,9 @@
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/setLangToggle"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
@@ -204,31 +205,41 @@
                             android:id="@+id/btnSetLangEn"
                             style="?attr/materialButtonOutlinedStyle"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="48dp"
                             android:layout_weight="1"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingVertical="0dp"
+                            android:singleLine="true"
                             android:text="English"
                             android:textAllCaps="false"
-                            app:cornerRadius="10dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSetLangRoman"
-                            style="?attr/materialButtonOutlinedStyle"
-                            android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_weight="1"
-                            android:text="Roman"
-                            android:textAllCaps="false"
-                            app:cornerRadius="10dp" />
+                            android:textColor="@color/toggle_btn_text"
+                            android:textSize="13.5sp"
+                            app:backgroundTint="@color/toggle_btn_bg"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/toggle_btn_stroke" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSetLangUr"
                             style="?attr/materialButtonOutlinedStyle"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="48dp"
                             android:layout_weight="1"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingVertical="0dp"
+                            android:singleLine="true"
                             android:text="اردو"
                             android:textAllCaps="false"
-                            app:cornerRadius="10dp" />
+                            android:textColor="@color/toggle_btn_text"
+                            android:textSize="14sp"
+                            app:backgroundTint="@color/toggle_btn_bg"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/toggle_btn_stroke" />
                     </com.google.android.material.button.MaterialButtonToggleGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

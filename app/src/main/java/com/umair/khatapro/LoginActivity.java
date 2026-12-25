@@ -145,15 +145,6 @@ public class LoginActivity extends BaseActivity {
                     : "UNKNOWN";
                 if (isInvalidApiKeyError(e)) {
                     showFirebaseSetupDialog();
-                } else if (e instanceof com.google.firebase.FirebaseTooManyRequestsException) {
-                    new MaterialAlertDialogBuilder(this)
-                        .setTitle("Too Many Login Attempts")
-                        .setMessage("Firebase temporarily paused Email/Password requests from this device to protect your account.\n\n"
-                            + "• Wait ~30–60 minutes before retrying Email/Password.\n"
-                            + "• Or tap 'Use Google Sign-In' right now to enter KhataPro immediately.")
-                        .setPositiveButton("Use Google Sign-In", (d, w) -> startGoogleSignIn())
-                        .setNegativeButton("OK", null)
-                        .show();
                 } else if ("ERROR_OPERATION_NOT_ALLOWED".equals(code)) {
                     new MaterialAlertDialogBuilder(this)
                         .setTitle("Email/Password Provider Disabled")
