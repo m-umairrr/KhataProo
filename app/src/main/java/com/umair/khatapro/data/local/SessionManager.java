@@ -18,6 +18,7 @@ public class SessionManager {
     private static final String KEY_CURRENCY = "currency";
     private static final String KEY_OPENING_CASH = "opening_cash";
     private static final String KEY_LANGUAGE = "language"; // en, roman, ur
+    private static final String KEY_THEME_MODE = "theme_mode"; // light, dark
     private static final String KEY_SHOP_LOGO_URL = "shop_logo_url";
     private static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
     private static final String KEY_PIN_CODE = "pin_code";
@@ -134,6 +135,18 @@ public class SessionManager {
 
     public void setLanguage(String lang) {
         prefs.edit().putString(KEY_LANGUAGE, lang).apply();
+    }
+
+    public String getThemeMode() {
+        return prefs.getString(KEY_THEME_MODE, "light");
+    }
+
+    public void setThemeMode(String mode) {
+        prefs.edit().putString(KEY_THEME_MODE, "dark".equals(mode) ? "dark" : "light").commit();
+    }
+
+    public boolean isDarkMode() {
+        return "dark".equals(getThemeMode());
     }
 
     public String getShopLogoUrl() {

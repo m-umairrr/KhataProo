@@ -45,15 +45,42 @@
                     android:text="30-day revenue, profit &amp; risk insights"
                     android:textColor="@color/text_on_primary_muted"
                     android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/tvRepMarginPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_pill_translucent"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="Margin: —"
+                    android:textColor="#D1FAE5"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnRepTheme"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_btn_header"
+                android:contentDescription="@string/theme_option"
+                android:padding="8dp"
+                android:src="@drawable/ic_moon"
+                app:tint="@color/white" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnExportReportPdf"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
                 android:text="PDF"
-                android:textColor="@color/primary_dark"
+                android:textColor="#05382C"
                 android:textStyle="bold"
                 app:backgroundTint="@color/white"
                 app:cornerRadius="12dp"
@@ -84,26 +111,37 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="13dp">
+                        android:orientation="vertical">
 
-                        <TextView
-                            style="@style/TextAppearance.KhataPro.MicroLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="30d Sales" />
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="3dp"
+                            android:background="@color/primary_green" />
 
-                        <TextView
-                            android:id="@+id/tvRepMonthSales"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Rs. 0"
-                            android:textColor="@color/primary_dark"
-                            android:textSize="15.5sp"
-                            android:textStyle="bold" />
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                style="@style/TextAppearance.KhataPro.MicroLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="30d Sales" />
+
+                            <TextView
+                                android:id="@+id/tvRepMonthSales"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Rs. 0"
+                                android:textColor="@color/primary_dark"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -117,26 +155,37 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="13dp">
+                        android:orientation="vertical">
 
-                        <TextView
-                            style="@style/TextAppearance.KhataPro.MicroLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="30d Expenses" />
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="3dp"
+                            android:background="@color/danger_red" />
 
-                        <TextView
-                            android:id="@+id/tvRepMonthExpenses"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Rs. 0"
-                            android:textColor="@color/danger_red"
-                            android:textSize="15.5sp"
-                            android:textStyle="bold" />
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                style="@style/TextAppearance.KhataPro.MicroLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="30d Expenses" />
+
+                            <TextView
+                                android:id="@+id/tvRepMonthExpenses"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Rs. 0"
+                                android:textColor="@color/danger_red"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -150,26 +199,37 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="13dp">
+                        android:orientation="vertical">
 
-                        <TextView
-                            style="@style/TextAppearance.KhataPro.MicroLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Net Profit" />
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="3dp"
+                            android:background="@color/income_green" />
 
-                        <TextView
-                            android:id="@+id/tvRepMonthProfit"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Rs. 0"
-                            android:textColor="@color/income_green"
-                            android:textSize="15.5sp"
-                            android:textStyle="bold" />
+                            android:orientation="vertical"
+                            android:padding="12dp">
+
+                            <TextView
+                                style="@style/TextAppearance.KhataPro.MicroLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Net Profit" />
+
+                            <TextView
+                                android:id="@+id/tvRepMonthProfit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Rs. 0"
+                                android:textColor="@color/income_green"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

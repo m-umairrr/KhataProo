@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.util.Patterns;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -34,6 +35,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.umair.khatapro.data.local.SessionManager;
 import com.umair.khatapro.util.FirebaseConfigHelper;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.ThemeHelper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
@@ -63,6 +65,9 @@ public class LoginActivity extends BaseActivity {
         setContentView(R.layout.activity_login);
 
         InsetsHelper.applyStatusBarPadding(findViewById(R.id.loginHeader));
+        ImageButton btnLoginTheme = findViewById(R.id.btnLoginTheme);
+        ThemeHelper.updateThemeButton(btnLoginTheme, this);
+        btnLoginTheme.setOnClickListener(v -> ThemeHelper.showThemeMenu(this, v));
         session = new SessionManager(this);
         firebaseConfigured = FirebaseConfigHelper.isFirebaseConfigured(this);
 
@@ -246,11 +251,13 @@ public class LoginActivity extends BaseActivity {
             return;
         }
         if (verificationId == null) {
-            String phone = String.valueOf(etPhone.getText()).trim();
+            String phone = String.valueOf(etPhone.getText()).trim().replaceAll("\\s+", "");
             if (phone.length() < 10 || !phone.startsWith("+")) {
                 Toast.makeText(this, "Enter phone with country code e.g. +923001234567", Toast.LENGTH_SHORT).show();
                 return;
             }
+            btnSendOtp.setEnabled(false);
+            btnSendOtp.setText("Sending OTP...");
             PhoneAuthOptions options = PhoneAuthOptions.newBuilder(mAuth)
                 .setPhoneNumber(phone)
                 .setTimeout(60L, TimeUnit.SECONDS)
@@ -258,17 +265,39 @@ public class LoginActivity extends BaseActivity {
                 .setCallbacks(new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
                     @Override
                     public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
+                        btnSendOtp.setEnabled(true);
+                        btnSendOtp.setText(R.string.send_otp);
                         signInWithPhoneCredential(credential);
                     }
 
                     @Override
                     public void onVerificationFailed(@NonNull FirebaseException e) {
-                        if (isInvalidApiKeyError(e)) showFirebaseSetupDialog();
-                        else Toast.makeText(LoginActivity.this, "OTP Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        btnSendOtp.setEnabled(true);
+                        btnSendOtp.setText(R.string.send_otp);
+                        if (isInvalidApiKeyError(e)) {
+                            showFirebaseSetupDialog();
+                        } else {
+                            String code = (e instanceof com.google.firebase.auth.FirebaseAuthException)
+                                ? ((com.google.firebase.auth.FirebaseAuthException) e).getErrorCode()
+                                : "FIREBASE_ERROR";
+                            String msg = e.getMessage() != null ? e.getMessage() : "Unknown error";
+                            new MaterialAlertDialogBuilder(LoginActivity.this)
+                                .setTitle("Phone OTP Blocked (" + code + ")")
+                                .setMessage(msg + "\n\nCommon causes & fixes in Firebase Console (khatapro-fb870):\n"
+                                    + "1. Add debug SHA-1 AND SHA-256 in Project Settings → Your Android app.\n"
+                                    + "2. Authentication → Settings → SMS region policy → Allow Pakistan (+92).\n"
+                                    + "3. On free Spark plan, add a test phone number & code under Authentication → Sign-in method → Phone → Phone numbers for testing.\n"
+                                    + "4. Confirm Blaze billing if sending real SMS OTPs.\n"
+                                    + "5. Check Google Cloud Console → API key restrictions don't block Identity Toolkit / Play Integrity.")
+                                .setPositiveButton("Use Google Sign-In", (d, w) -> startGoogleSignIn())
+                                .setNegativeButton("Close", null)
+                                .show();
+                        }
                     }
 
                     @Override
                     public void onCodeSent(@NonNull String id, @NonNull PhoneAuthProvider.ForceResendingToken token) {
+                        btnSendOtp.setEnabled(true);
                         verificationId = id;
                         tilOtp.setVisibility(View.VISIBLE);
                         btnSendOtp.setText(R.string.verify_otp);

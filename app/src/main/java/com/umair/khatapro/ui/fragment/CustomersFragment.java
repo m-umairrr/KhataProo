@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,6 +19,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.umair.khatapro.CustomerLedgerActivity;
 import com.umair.khatapro.R;
 import com.umair.khatapro.data.model.Customer;
@@ -25,6 +28,7 @@ import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.adapter.CustomerAdapter;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.ThemeHelper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -36,8 +40,10 @@ public class CustomersFragment extends Fragment {
     private List<Customer> allCustomers = new ArrayList<>();
     private String currentQuery = "";
     private int currentFilter = R.id.chipCustAll;
-    private TextView tvSummary;
+    private TextView tvSummary, tvStatTotal, tvStatOwes, tvStatRisk;
     private View emptyState;
+    private boolean firstBind = true;
+    private RecyclerView rvCustomers;
 
     @Nullable
     @Override
@@ -50,10 +56,17 @@ public class CustomersFragment extends Fragment {
         repo = KhataRepository.getInstance(requireContext());
         InsetsHelper.applyStatusBarPadding(v.findViewById(R.id.custHeader));
         tvSummary = v.findViewById(R.id.tvCustTotalSummary);
+        tvStatTotal = v.findViewById(R.id.tvCustStatTotal);
+        tvStatOwes = v.findViewById(R.id.tvCustStatOwes);
+        tvStatRisk = v.findViewById(R.id.tvCustStatRisk);
         emptyState = v.findViewById(R.id.emptyCustomers);
 
-        RecyclerView rv = v.findViewById(R.id.rvCustomers);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        ImageButton btnCustTheme = v.findViewById(R.id.btnCustTheme);
+        ThemeHelper.updateThemeButton(btnCustTheme, requireContext());
+        btnCustTheme.setOnClickListener(x -> ThemeHelper.showThemeMenu(requireContext(), x));
+
+        rvCustomers = v.findViewById(R.id.rvCustomers);
+        rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new CustomerAdapter(repo.getSession().getCurrency(), new CustomerAdapter.OnCustomerActionListener() {
             @Override
             public void onClick(Customer customer) {
@@ -72,13 +85,16 @@ public class CustomersFragment extends Fragment {
                 confirmDeleteCustomer(customer);
             }
         });
-        rv.setAdapter(adapter);
+        rvCustomers.setAdapter(adapter);
 
         EditText etSearch = v.findViewById(R.id.etSearchCustomer);
+        ImageButton btnClear = v.findViewById(R.id.btnClearCustSearch);
+        btnClear.setOnClickListener(x -> etSearch.setText(""));
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 currentQuery = s.toString().trim().toLowerCase(Locale.ROOT);
+                btnClear.setVisibility(currentQuery.isEmpty() ? View.GONE : View.VISIBLE);
                 applyFilter();
             }
             @Override public void afterTextChanged(Editable s) {}
@@ -92,17 +108,33 @@ public class CustomersFragment extends Fragment {
             }
         });
 
+        v.findViewById(R.id.pillCustStatAll).setOnClickListener(x -> chipGroup.check(R.id.chipCustAll));
+        v.findViewById(R.id.pillCustStatOwes).setOnClickListener(x -> chipGroup.check(R.id.chipCustOwes));
+        v.findViewById(R.id.pillCustStatRisk).setOnClickListener(x -> chipGroup.check(R.id.chipCustOverdue));
+
         v.findViewById(R.id.fabAddCustomer).setOnClickListener(x -> showCustomerDialog(null));
 
         repo.getCustomers().observe(getViewLifecycleOwner(), list -> {
             allCustomers = list != null ? list : new ArrayList<>();
             double totalRec = 0;
+            int owesCount = 0;
+            int riskCount = 0;
             for (Customer c : allCustomers) {
-                if (c.balance > 0) totalRec += c.balance;
+                if (c.balance > 0) {
+                    totalRec += c.balance;
+                    owesCount++;
+                    if ("HIGH".equals(c.riskLevel)) riskCount++;
+                }
             }
-            tvSummary.setText("Receivable: " + FormatUtil.money(repo.getSession().getCurrency(), totalRec)
-                + "  •  " + allCustomers.size() + " customers");
+            tvSummary.setText("Receivable: " + FormatUtil.money(repo.getSession().getCurrency(), totalRec));
+            tvStatTotal.setText(String.valueOf(allCustomers.size()));
+            tvStatOwes.setText(String.valueOf(owesCount));
+            tvStatRisk.setText(String.valueOf(riskCount));
             applyFilter();
+            if (firstBind && rvCustomers != null) {
+                firstBind = false;
+                rvCustomers.scheduleLayoutAnimation();
+            }
         });
     }
 
@@ -127,39 +159,57 @@ public class CustomersFragment extends Fragment {
 
     private void showCustomerDialog(@Nullable Customer existing) {
         boolean isEdit = (existing != null);
+        float d = getResources().getDisplayMetrics().density;
         LinearLayout layout = new LinearLayout(requireContext());
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(48, 24, 48, 8);
+        layout.setPadding((int) (20 * d), (int) (12 * d), (int) (20 * d), (int) (4 * d));
 
-        EditText etName = new EditText(requireContext());
-        etName.setHint("Customer Name *");
+        TextInputLayout tilName = new TextInputLayout(requireContext(), null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        tilName.setHint("Customer Name *");
+        tilName.setBoxCornerRadii(12 * d, 12 * d, 12 * d, 12 * d);
+        TextInputEditText etName = new TextInputEditText(requireContext());
         if (isEdit) etName.setText(existing.name);
-        layout.addView(etName);
+        tilName.addView(etName);
+        layout.addView(tilName);
 
-        EditText etPhone = new EditText(requireContext());
-        etPhone.setHint("Phone Number (for WhatsApp reminders)");
+        TextInputLayout tilPhone = new TextInputLayout(requireContext(), null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        tilPhone.setHint("Phone Number (WhatsApp reminders)");
+        tilPhone.setBoxCornerRadii(12 * d, 12 * d, 12 * d, 12 * d);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = (int) (10 * d);
+        tilPhone.setLayoutParams(lp);
+        TextInputEditText etPhone = new TextInputEditText(requireContext());
         etPhone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
         if (isEdit) etPhone.setText(existing.phone);
-        layout.addView(etPhone);
+        tilPhone.addView(etPhone);
+        layout.addView(tilPhone);
 
-        EditText etAddr = new EditText(requireContext());
-        etAddr.setHint("Address / Area (optional)");
+        TextInputLayout tilAddr = new TextInputLayout(requireContext(), null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        tilAddr.setHint("Address / Area (optional)");
+        tilAddr.setBoxCornerRadii(12 * d, 12 * d, 12 * d, 12 * d);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp2.topMargin = (int) (10 * d);
+        tilAddr.setLayoutParams(lp2);
+        TextInputEditText etAddr = new TextInputEditText(requireContext());
         if (isEdit) etAddr.setText(existing.address);
-        layout.addView(etAddr);
+        tilAddr.addView(etAddr);
+        layout.addView(tilAddr);
 
         new MaterialAlertDialogBuilder(requireContext())
             .setTitle(isEdit ? "Edit Customer" : "Add New Customer")
             .setView(layout)
-            .setPositiveButton(isEdit ? "Update" : "Save", (d, w) -> {
-                String name = etName.getText().toString().trim();
+            .setPositiveButton(isEdit ? "Update" : "Save", (dialog, w) -> {
+                String name = String.valueOf(etName.getText()).trim();
                 if (name.isEmpty()) {
                     Toast.makeText(requireContext(), "Customer name is required", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 Customer c = isEdit ? existing : new Customer();
                 c.name = name;
-                c.phone = etPhone.getText().toString().trim();
-                c.address = etAddr.getText().toString().trim();
+                c.phone = String.valueOf(etPhone.getText()).trim();
+                c.address = String.valueOf(etAddr.getText()).trim();
                 c.syncStatus = "PENDING";
                 repo.saveCustomer(c);
                 Toast.makeText(requireContext(),

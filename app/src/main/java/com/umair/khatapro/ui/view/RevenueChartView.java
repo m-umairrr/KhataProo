@@ -12,6 +12,8 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import com.umair.khatapro.R;
 import com.umair.khatapro.util.FormatUtil;
 
 public class RevenueChartView extends View {
@@ -30,31 +32,39 @@ public class RevenueChartView extends View {
     private final Paint tooltipTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint activeDayBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final int activeDayTextColor;
+    private final int mutedTextColor;
 
     public RevenueChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        gridPaint.setColor(Color.parseColor("#E8EDF2"));
+        gridPaint.setColor(ContextCompat.getColor(context, R.color.chart_grid));
         gridPaint.setStrokeWidth(2f);
         gridPaint.setPathEffect(new DashPathEffect(new float[]{8f, 8f}, 0));
 
-        baselinePaint.setColor(Color.parseColor("#CBD5E1"));
+        baselinePaint.setColor(ContextCompat.getColor(context, R.color.divider));
         baselinePaint.setStrokeWidth(2f);
 
-        textPaint.setColor(Color.parseColor("#64748B"));
+        mutedTextColor = ContextCompat.getColor(context, R.color.text_muted);
+        activeDayTextColor = ContextCompat.getColor(context, R.color.primary_dark);
+
+        textPaint.setColor(mutedTextColor);
         textPaint.setTextSize(26f);
         textPaint.setTextAlign(Paint.Align.CENTER);
 
-        yAxisPaint.setColor(Color.parseColor("#94A3B8"));
+        yAxisPaint.setColor(mutedTextColor);
         yAxisPaint.setTextSize(21f);
         yAxisPaint.setTextAlign(Paint.Align.LEFT);
 
-        tooltipBgPaint.setColor(Color.parseColor("#0B1220"));
+        boolean isDark = (context.getResources().getConfiguration().uiMode
+            & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+            == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        tooltipBgPaint.setColor(Color.parseColor(isDark ? "#0E7C61" : "#0B1220"));
         tooltipTextPaint.setColor(Color.WHITE);
         tooltipTextPaint.setTextSize(24f);
         tooltipTextPaint.setTextAlign(Paint.Align.CENTER);
         tooltipTextPaint.setFakeBoldText(true);
 
-        activeDayBgPaint.setColor(Color.parseColor("#E7F5F1"));
+        activeDayBgPaint.setColor(ContextCompat.getColor(context, R.color.primary_soft));
     }
 
     public void setData(float[] sales, float[] expenses, String[] labels) {
@@ -150,10 +160,10 @@ public class RevenueChartView extends View {
                 rect.set(cx - 32f, h - 46f, cx + 32f, h - 10f);
                 canvas.drawRoundRect(rect, 18f, 18f, activeDayBgPaint);
                 textPaint.setFakeBoldText(true);
-                textPaint.setColor(Color.parseColor("#0B5D4A"));
+                textPaint.setColor(activeDayTextColor);
             } else {
                 textPaint.setFakeBoldText(false);
-                textPaint.setColor(Color.parseColor("#64748B"));
+                textPaint.setColor(mutedTextColor);
             }
             canvas.drawText(lbl, cx, h - 19f, textPaint);
         }

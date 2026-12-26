@@ -16,6 +16,23 @@ public class LocaleHelper {
         return context.createConfigurationContext(config);
     }
 
+    /**
+     * Applies both the saved app locale and Light/Dark uiMode in a single Configuration
+     * so createConfigurationContext() never overwrites AppCompat's night mode.
+     */
+    public static Context applyLanguageAndTheme(Context context, String langCode, boolean darkMode) {
+        String localeLang = "ur".equals(langCode) ? "ur" : "en";
+        Locale locale = new Locale(localeLang);
+        Locale.setDefault(locale);
+
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
+        int nightFlag = darkMode ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO;
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | nightFlag;
+        return context.createConfigurationContext(config);
+    }
+
     public static String getDisplayName(String code) {
         if ("ur".equals(code)) return "اردو (Urdu)";
         if ("roman".equals(code)) return "Roman Urdu";

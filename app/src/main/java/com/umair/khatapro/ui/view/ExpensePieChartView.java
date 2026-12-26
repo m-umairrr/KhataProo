@@ -8,6 +8,8 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import com.umair.khatapro.R;
 import com.umair.khatapro.util.FormatUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,16 +40,16 @@ public class ExpensePieChartView extends View {
     public ExpensePieChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         trackPaint.setStyle(Paint.Style.STROKE);
-        trackPaint.setColor(Color.parseColor("#F1F5F9"));
+        trackPaint.setColor(ContextCompat.getColor(context, R.color.bg_subtle));
 
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.BUTT);
 
-        textPaint.setColor(Color.parseColor("#0B1220"));
+        textPaint.setColor(ContextCompat.getColor(context, R.color.text_dark));
         textPaint.setTextSize(28f);
         textPaint.setFakeBoldText(true);
 
-        subPaint.setColor(Color.parseColor("#64748B"));
+        subPaint.setColor(ContextCompat.getColor(context, R.color.text_muted));
         subPaint.setTextSize(22f);
     }
 

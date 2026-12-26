@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -31,6 +32,7 @@ import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.view.RevenueChartView;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.ThemeHelper;
 import java.util.List;
 
 public class DashboardFragment extends Fragment {
@@ -79,7 +81,15 @@ public class DashboardFragment extends Fragment {
             Glide.with(this).load(session.getShopLogoUrl()).circleCrop().into(ivShopLogo);
         }
 
-        v.findViewById(R.id.btnDashSync).setOnClickListener(x -> triggerSync());
+        ImageButton btnDashTheme = v.findViewById(R.id.btnDashTheme);
+        ThemeHelper.updateThemeButton(btnDashTheme, requireContext());
+        btnDashTheme.setOnClickListener(x -> ThemeHelper.showThemeMenu(requireContext(), x));
+
+        View btnDashSync = v.findViewById(R.id.btnDashSync);
+        btnDashSync.setOnClickListener(x -> {
+            x.animate().rotationBy(360f).setDuration(480).start();
+            triggerSync();
+        });
         v.findViewById(R.id.btnDashSettings).setOnClickListener(x ->
             startActivity(new Intent(requireContext(), SettingsBackupActivity.class)));
 

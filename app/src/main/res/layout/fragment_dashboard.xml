@@ -83,23 +83,34 @@
                 </LinearLayout>
 
                 <ImageButton
+                    android:id="@+id/btnDashTheme"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_btn_header"
+                    android:contentDescription="@string/theme_option"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_moon"
+                    app:tint="@color/white" />
+
+                <ImageButton
                     android:id="@+id/btnDashSync"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_icon_btn_header"
                     android:contentDescription="Sync"
-                    android:padding="9dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_sync"
                     app:tint="@color/white" />
 
                 <ImageButton
                     android:id="@+id/btnDashSettings"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
                     android:background="@drawable/bg_icon_btn_header"
                     android:contentDescription="Settings"
-                    android:padding="9dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_settings"
                     app:tint="@color/white" />
             </LinearLayout>

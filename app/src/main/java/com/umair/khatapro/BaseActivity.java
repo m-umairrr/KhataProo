@@ -10,18 +10,22 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.umair.khatapro.data.local.SessionManager;
 import com.umair.khatapro.util.LocaleHelper;
+import com.umair.khatapro.util.ThemeHelper;
 
 public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
         SessionManager session = new SessionManager(newBase);
-        super.attachBaseContext(LocaleHelper.applyLanguage(newBase, session.getLanguage()));
+        super.attachBaseContext(
+            LocaleHelper.applyLanguageAndTheme(newBase, session.getLanguage(), session.isDarkMode())
+        );
     }
 
     @Override
     @SuppressWarnings("deprecation")
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        ThemeHelper.applyTheme(this);
         super.onCreate(savedInstanceState);
         // Clean edge-to-edge on Android 7–15 with crisp white status icons on emerald headers
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -30,11 +34,18 @@ public abstract class BaseActivity extends AppCompatActivity {
             getWindow().setNavigationBarColor(Color.TRANSPARENT);
         }
 
+        boolean isDark = ThemeHelper.isDarkMode(this);
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (controller != null) {
             controller.setAppearanceLightStatusBars(false); // white icons on dark emerald header
-            controller.setAppearanceLightNavigationBars(true); // dark icons on light nav bar
+            controller.setAppearanceLightNavigationBars(!isDark);
         }
+    }
+
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        ThemeHelper.playPendingCrossFade(this);
     }
 }

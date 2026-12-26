@@ -43,4 +43,7 @@
     <string name="give_udhaar">ادھار دیا</string>
     <string name="got_payment">وصولی ہوئی</string>
     <string name="currency_rs">روپے</string>
+    <string name="theme_option">تھیم</string>
+    <string name="theme_light">لائٹ تھیم</string>
+    <string name="theme_dark">ڈارک تھیم</string>
 </resources>

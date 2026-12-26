@@ -90,10 +90,14 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    public int getSelectedTabId() {
+        return bottomNav != null ? bottomNav.getSelectedItemId() : R.id.nav_home;
+    }
+
     private void loadFragment(Fragment fragment) {
         getSupportFragmentManager()
             .beginTransaction()
-            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .setCustomAnimations(R.anim.fragment_enter, R.anim.fragment_exit)
             .replace(R.id.fragmentContainer, fragment)
             .commit();
     }

@@ -49,4 +49,7 @@
     <string name="give_udhaar">Give Udhaar</string>
     <string name="got_payment">Got Payment</string>
     <string name="currency_rs">Rs.</string>
+    <string name="theme_option">Theme</string>
+    <string name="theme_light">Light Theme</string>
+    <string name="theme_dark">Dark Theme</string>
 </resources>

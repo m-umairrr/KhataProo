@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +28,7 @@ import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
 import com.umair.khatapro.util.PdfExportHelper;
 import com.umair.khatapro.util.ShareHelper;
+import com.umair.khatapro.util.ThemeHelper;
 import java.io.File;
 
 public class ReportsFragment extends Fragment {
@@ -34,7 +36,7 @@ public class ReportsFragment extends Fragment {
     private KhataRepository repo;
     private DashboardSummary latestSummary;
 
-    private TextView tvMonthSales, tvMonthExpenses, tvMonthProfit, tvSlowStock;
+    private TextView tvMonthSales, tvMonthExpenses, tvMonthProfit, tvSlowStock, tvMarginPill;
     private LinearLayout topDebtorsContainer;
     private RevenueChartView barChart;
     private ExpensePieChartView pieChart;
@@ -50,10 +52,15 @@ public class ReportsFragment extends Fragment {
         repo = KhataRepository.getInstance(requireContext());
         InsetsHelper.applyStatusBarPadding(v.findViewById(R.id.repHeader));
 
+        ImageButton btnRepTheme = v.findViewById(R.id.btnRepTheme);
+        ThemeHelper.updateThemeButton(btnRepTheme, requireContext());
+        btnRepTheme.setOnClickListener(x -> ThemeHelper.showThemeMenu(requireContext(), x));
+
         tvMonthSales = v.findViewById(R.id.tvRepMonthSales);
         tvMonthExpenses = v.findViewById(R.id.tvRepMonthExpenses);
         tvMonthProfit = v.findViewById(R.id.tvRepMonthProfit);
         tvSlowStock = v.findViewById(R.id.tvRepSlowStock);
+        tvMarginPill = v.findViewById(R.id.tvRepMarginPill);
         topDebtorsContainer = v.findViewById(R.id.containerTopDebtors);
         barChart = v.findViewById(R.id.repBarChart);
         pieChart = v.findViewById(R.id.repPieChart);
@@ -73,6 +80,15 @@ public class ReportsFragment extends Fragment {
         tvMonthSales.setText(FormatUtil.money(curr, s.monthSales));
         tvMonthExpenses.setText(FormatUtil.money(curr, s.monthExpenses));
         tvMonthProfit.setText(FormatUtil.money(curr, s.monthProfit));
+        if (tvMarginPill != null) {
+            if (s.monthSales > 0) {
+                int margin = (int) Math.round((s.monthProfit / s.monthSales) * 100.0);
+                tvMarginPill.setVisibility(View.VISIBLE);
+                tvMarginPill.setText("● Net Margin: " + margin + "%");
+            } else {
+                tvMarginPill.setVisibility(View.GONE);
+            }
+        }
         barChart.setData(s.last7DaysSales, s.last7DaysExpenses, s.last7DaysLabels);
         pieChart.setData(s.expensesByCategory);
 

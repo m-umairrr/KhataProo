@@ -151,7 +151,7 @@
             android:id="@+id/btnAddUdhaar"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:backgroundTint="@color/primary_dark"
+            android:backgroundTint="#05382C"
             android:text="+ Add Customer Udhaar / Payment"
             app:cornerRadius="12dp" />
 

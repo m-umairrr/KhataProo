@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -24,6 +25,7 @@ import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.adapter.ProductAdapter;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.ThemeHelper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -35,8 +37,10 @@ public class InventoryFragment extends Fragment {
     private List<Product> allProducts = new ArrayList<>();
     private String currentQuery = "";
     private int currentFilter = R.id.chipInvAll;
-    private TextView tvSummary;
+    private TextView tvSummary, tvStatTotal, tvStatLow, tvStatValue;
     private View emptyState;
+    private boolean firstBind = true;
+    private RecyclerView rvProducts;
 
     @Nullable
     @Override
@@ -49,10 +53,17 @@ public class InventoryFragment extends Fragment {
         repo = KhataRepository.getInstance(requireContext());
         InsetsHelper.applyStatusBarPadding(v.findViewById(R.id.invHeader));
         tvSummary = v.findViewById(R.id.tvInvSummary);
+        tvStatTotal = v.findViewById(R.id.tvInvStatTotal);
+        tvStatLow = v.findViewById(R.id.tvInvStatLow);
+        tvStatValue = v.findViewById(R.id.tvInvStatValue);
         emptyState = v.findViewById(R.id.emptyProducts);
 
-        RecyclerView rv = v.findViewById(R.id.rvProducts);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
+        ImageButton btnInvTheme = v.findViewById(R.id.btnInvTheme);
+        ThemeHelper.updateThemeButton(btnInvTheme, requireContext());
+        btnInvTheme.setOnClickListener(x -> ThemeHelper.showThemeMenu(requireContext(), x));
+
+        rvProducts = v.findViewById(R.id.rvProducts);
+        rvProducts.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ProductAdapter(repo.getSession().getCurrency(), new ProductAdapter.OnProductActionListener() {
             @Override
             public void onEdit(Product product) {
@@ -74,13 +85,16 @@ public class InventoryFragment extends Fragment {
                     .show();
             }
         });
-        rv.setAdapter(adapter);
+        rvProducts.setAdapter(adapter);
 
         EditText etSearch = v.findViewById(R.id.etSearchProduct);
+        ImageButton btnClear = v.findViewById(R.id.btnClearInvSearch);
+        btnClear.setOnClickListener(x -> etSearch.setText(""));
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 currentQuery = s.toString().trim().toLowerCase(Locale.ROOT);
+                btnClear.setVisibility(currentQuery.isEmpty() ? View.GONE : View.VISIBLE);
                 applyFilter();
             }
             @Override public void afterTextChanged(Editable s) {}
@@ -94,6 +108,9 @@ public class InventoryFragment extends Fragment {
             }
         });
 
+        v.findViewById(R.id.pillInvStatAll).setOnClickListener(x -> chipGroup.check(R.id.chipInvAll));
+        v.findViewById(R.id.pillInvStatLow).setOnClickListener(x -> chipGroup.check(R.id.chipInvLow));
+
         v.findViewById(R.id.fabAddProduct).setOnClickListener(x ->
             startActivity(new Intent(requireContext(), AddEditProductActivity.class)));
 
@@ -105,9 +122,16 @@ public class InventoryFragment extends Fragment {
                 totalVal += p.getStockValue();
                 if (p.isLowStock()) lowCount++;
             }
-            tvSummary.setText(allProducts.size() + " items  •  " + lowCount + " low  •  Value "
-                + FormatUtil.money(repo.getSession().getCurrency(), totalVal));
+            String formattedVal = FormatUtil.money(repo.getSession().getCurrency(), totalVal);
+            tvSummary.setText("Track quantities, stock alerts & value");
+            tvStatTotal.setText(String.valueOf(allProducts.size()));
+            tvStatLow.setText(String.valueOf(lowCount));
+            tvStatValue.setText(formattedVal);
             applyFilter();
+            if (firstBind && rvProducts != null) {
+                firstBind = false;
+                rvProducts.scheduleLayoutAnimation();
+            }
         });
     }
 
