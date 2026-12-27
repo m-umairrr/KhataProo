@@ -14,6 +14,7 @@ import com.umair.khatapro.ui.adapter.TransactionAdapter;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
 import com.umair.khatapro.util.PdfExportHelper;
+import com.umair.khatapro.util.PopupHelper;
 import com.umair.khatapro.util.ShareHelper;
 import java.io.File;
 import java.util.List;
@@ -55,11 +56,22 @@ public class CustomerLedgerActivity extends BaseActivity {
             new MaterialAlertDialogBuilder(this)
                 .setTitle("Delete Transaction?")
                 .setMessage("Remove this entry of " + FormatUtil.money(repo.getSession().getCurrency(), tx.amount) + "?")
-                .setPositiveButton("Delete", (d, w) -> {
-                    repo.getDb().deleteTransaction(tx.id, customerId);
-                    repo.refreshAll();
-                    loadData();
-                })
+                .setPositiveButton("Delete", (d, w) -> repo.deleteTransaction(tx.id, customerId, new KhataRepository.OnResultCallback() {
+                    @Override
+                    public void onSuccess() {
+                        loadData();
+                        PopupHelper.showSuccessPopup(
+                            CustomerLedgerActivity.this,
+                            "Deleted",
+                            "Deleted Successfully!"
+                        );
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        Toast.makeText(CustomerLedgerActivity.this, "Delete failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }))
                 .setNegativeButton("Cancel", null)
                 .show();
         });

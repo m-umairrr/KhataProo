@@ -25,6 +25,7 @@ import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.adapter.ProductAdapter;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.PopupHelper;
 import com.umair.khatapro.util.ThemeHelper;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,10 +78,23 @@ public class InventoryFragment extends Fragment {
                 new MaterialAlertDialogBuilder(requireContext())
                     .setTitle("Delete Product?")
                     .setMessage("Remove \"" + product.name + "\" from inventory?")
-                    .setPositiveButton("Delete", (d, w) -> {
-                        repo.deleteProduct(product.id);
-                        Toast.makeText(requireContext(), product.name + " deleted", Toast.LENGTH_SHORT).show();
-                    })
+                    .setPositiveButton("Delete", (d, w) -> repo.deleteProduct(product.id, new KhataRepository.OnResultCallback() {
+                        @Override
+                        public void onSuccess() {
+                            if (!isAdded()) return;
+                            PopupHelper.showSuccessPopup(
+                                requireContext(),
+                                "Deleted",
+                                "Deleted Successfully!"
+                            );
+                        }
+
+                        @Override
+                        public void onError(Exception e) {
+                            if (!isAdded()) return;
+                            Toast.makeText(requireContext(), "Delete failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    }))
                     .setNegativeButton("Cancel", null)
                     .show();
             }

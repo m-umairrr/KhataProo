@@ -28,6 +28,7 @@ import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.ui.adapter.CustomerAdapter;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.PopupHelper;
 import com.umair.khatapro.util.ThemeHelper;
 import java.util.ArrayList;
 import java.util.List;
@@ -211,10 +212,23 @@ public class CustomersFragment extends Fragment {
                 c.phone = String.valueOf(etPhone.getText()).trim();
                 c.address = String.valueOf(etAddr.getText()).trim();
                 c.syncStatus = "PENDING";
-                repo.saveCustomer(c);
-                Toast.makeText(requireContext(),
-                    isEdit ? name + " updated!" : name + " added to Khata!",
-                    Toast.LENGTH_SHORT).show();
+                repo.saveCustomer(c, new KhataRepository.OnResultCallback() {
+                    @Override
+                    public void onSuccess() {
+                        if (!isAdded()) return;
+                        PopupHelper.showSuccessPopup(
+                            requireContext(),
+                            isEdit ? "Updated" : "Success",
+                            isEdit ? "Updated Successfully!" : "Khata Added Successfully!"
+                        );
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        if (!isAdded()) return;
+                        Toast.makeText(requireContext(), "Error saving customer: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                });
             })
             .setNegativeButton("Cancel", null)
             .show();
@@ -224,10 +238,23 @@ public class CustomersFragment extends Fragment {
         new MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete Customer?")
             .setMessage("Remove \"" + customer.name + "\" and all their ledger transactions?")
-            .setPositiveButton("Delete", (d, w) -> {
-                repo.deleteCustomer(customer.id);
-                Toast.makeText(requireContext(), customer.name + " deleted", Toast.LENGTH_SHORT).show();
-            })
+            .setPositiveButton("Delete", (d, w) -> repo.deleteCustomer(customer.id, new KhataRepository.OnResultCallback() {
+                @Override
+                public void onSuccess() {
+                    if (!isAdded()) return;
+                    PopupHelper.showSuccessPopup(
+                        requireContext(),
+                        "Deleted",
+                        "Deleted Successfully!"
+                    );
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    if (!isAdded()) return;
+                    Toast.makeText(requireContext(), "Delete failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }))
             .setNegativeButton("Cancel", null)
             .show();
     }

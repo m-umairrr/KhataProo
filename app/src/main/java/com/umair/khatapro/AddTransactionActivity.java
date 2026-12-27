@@ -23,6 +23,7 @@ import com.umair.khatapro.data.model.TransactionEntry;
 import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.util.FormatUtil;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.PopupHelper;
 import com.umair.khatapro.util.VoiceKhataParser;
 import java.util.ArrayList;
 import java.util.List;
@@ -206,8 +207,25 @@ public class AddTransactionActivity extends BaseActivity {
         tx.source = entrySource;
         tx.createdAt = System.currentTimeMillis();
 
-        repo.saveTransaction(tx);
-        Toast.makeText(this, "Saved " + type + " of " + FormatUtil.money(repo.getSession().getCurrency(), amount), Toast.LENGTH_SHORT).show();
-        finish();
+        View btnSave = findViewById(R.id.btnSaveTransaction);
+        btnSave.setEnabled(false);
+        repo.saveTransaction(tx, new KhataRepository.OnResultCallback() {
+            @Override
+            public void onSuccess() {
+                btnSave.setEnabled(true);
+                PopupHelper.showSuccessPopup(
+                    AddTransactionActivity.this,
+                    "Success",
+                    "Transaction Added Successfully!",
+                    () -> finish()
+                );
+            }
+
+            @Override
+            public void onError(Exception e) {
+                btnSave.setEnabled(true);
+                Toast.makeText(AddTransactionActivity.this, "Error saving transaction: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

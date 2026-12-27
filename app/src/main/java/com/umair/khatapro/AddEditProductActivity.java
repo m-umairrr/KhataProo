@@ -14,6 +14,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.umair.khatapro.data.model.Product;
 import com.umair.khatapro.data.repository.KhataRepository;
 import com.umair.khatapro.util.InsetsHelper;
+import com.umair.khatapro.util.PopupHelper;
 
 public class AddEditProductActivity extends BaseActivity {
 
@@ -144,9 +145,27 @@ public class AddEditProductActivity extends BaseActivity {
             return;
         }
 
-        repo.saveProduct(p);
-        Toast.makeText(this, "Product saved to inventory!", Toast.LENGTH_SHORT).show();
-        finish();
+        boolean isUpdate = (editingProduct != null);
+        View btnSave = findViewById(R.id.btnSaveProduct);
+        btnSave.setEnabled(false);
+        repo.saveProduct(p, new KhataRepository.OnResultCallback() {
+            @Override
+            public void onSuccess() {
+                btnSave.setEnabled(true);
+                PopupHelper.showSuccessPopup(
+                    AddEditProductActivity.this,
+                    isUpdate ? "Updated" : "Success",
+                    isUpdate ? "Updated Successfully!" : "Inventory Item Added Successfully!",
+                    () -> finish()
+                );
+            }
+
+            @Override
+            public void onError(Exception e) {
+                btnSave.setEnabled(true);
+                Toast.makeText(AddEditProductActivity.this, "Error saving product: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void confirmDelete() {
@@ -154,10 +173,22 @@ public class AddEditProductActivity extends BaseActivity {
         new MaterialAlertDialogBuilder(this)
             .setTitle("Delete Product?")
             .setMessage("Remove \"" + editingProduct.name + "\" from inventory?")
-            .setPositiveButton("Delete", (d, w) -> {
-                repo.deleteProduct(editingProduct.id);
-                finish();
-            })
+            .setPositiveButton("Delete", (d, w) -> repo.deleteProduct(editingProduct.id, new KhataRepository.OnResultCallback() {
+                @Override
+                public void onSuccess() {
+                    PopupHelper.showSuccessPopup(
+                        AddEditProductActivity.this,
+                        "Deleted",
+                        "Deleted Successfully!",
+                        () -> finish()
+                    );
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    Toast.makeText(AddEditProductActivity.this, "Error deleting product: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }))
             .setNegativeButton("Cancel", null)
             .show();
     }
